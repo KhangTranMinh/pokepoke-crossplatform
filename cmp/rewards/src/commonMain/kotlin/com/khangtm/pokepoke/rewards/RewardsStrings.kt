@@ -33,7 +33,62 @@ internal class RewardsStrings private constructor(private val vietnamese: Boolea
     )
     val total = pick("Total", "Tổng")
     val checkout = pick("Redeem", "Đổi quà")
-    val checkoutSoon = pick("Redeeming is coming soon.", "Chức năng đổi quà sắp có.")
+    val confirmTitle = pick("Confirm order", "Xác nhận đổi quà")
+    val confirmNote = pick("Credit is spent as soon as you confirm.", "Credit bị trừ ngay khi bạn xác nhận.")
+    val cancel = pick("Cancel", "Huỷ")
+    val sendingTitle = pick("Redeeming…", "Đang đổi quà…")
+    val sendingNote = pick("Please keep this page open.", "Bạn đừng đóng trang này.")
+    val unknownTitle = pick("Result unknown", "Chưa rõ kết quả")
+    val unknownMessage = pick(
+        "We could not confirm whether your order went through. Try again to check: the same order is sent, " +
+            "so you will not be charged twice.",
+        "Chưa biết đơn của bạn đã thành công hay chưa. Bấm Thử lại để kiểm tra: vẫn là đơn cũ được gửi đi, " +
+            "nên bạn không bị trừ credit hai lần.",
+    )
+    val unknownLeave = pick(
+        "If you close now, check your balance and cart later.",
+        "Nếu đóng bây giờ, hãy xem lại số dư và giỏ quà sau.",
+    )
+    val doneTitle = pick("You got your cards", "Bạn đã nhận thẻ")
+    val done = pick("Done", "Xong")
+
+    fun redeemFor(amount: Int) = pick("Redeem for ${credits(amount)}", "Đổi với ${credits(amount)}")
+
+    fun spent(amount: Int) = pick("Spent: ${credits(amount)}", "Đã dùng: ${credits(amount)}")
+
+    fun marked(reason: RefusalReason) =
+        if (reason == RefusalReason.PRICE_CHANGED) pick("New price", "Giá mới")
+        else pick("Not redeemed", "Chưa đổi được")
+
+    fun refusal(refusal: Refusal): String {
+        val shown = refusal.names.take(3).joinToString(", ")
+        val more = refusal.names.size - 3
+        val names = if (more > 0) pick("$shown and $more more", "$shown và $more món khác") else shown
+        fun about(en: String, vi: String) = if (names.isEmpty()) pick(en, vi) else "${pick(en, vi)}: $names"
+        val cause = when (refusal.reason) {
+            RefusalReason.OUT_OF_STOCK -> about("Sold out", "Đã hết hàng")
+            RefusalReason.UNAVAILABLE -> about("No longer offered", "Không còn đổi được")
+            RefusalReason.OWNED -> about("You already own", "Bạn đã có")
+            RefusalReason.PRICE_CHANGED -> about("The price changed", "Giá đã đổi")
+            RefusalReason.INSUFFICIENT_CREDIT -> {
+                val required = refusal.required
+                val balance = refusal.balance
+                if (required == null || balance == null) pick("Not enough credit", "Không đủ credit")
+                else pick(
+                    "Not enough credit: this order needs ${credits(required)}, you have ${credits(balance)}",
+                    "Không đủ credit: đơn này cần ${credits(required)}, bạn có ${credits(balance)}",
+                )
+            }
+            RefusalReason.OTHER -> pick("Could not redeem", "Chưa đổi được quà")
+        }
+        val next =
+            if (refusal.reason == RefusalReason.PRICE_CHANGED) {
+                pick(" Check the new price, then redeem again.", " Xem giá mới rồi đổi lại.")
+            } else {
+                ""
+            }
+        return "$cause. " + pick("Nothing was charged.", "Bạn chưa bị trừ credit.") + next
+    }
 
     fun cart(count: Int) = pick("Cart ($count)", "Giỏ ($count)")
 
@@ -69,6 +124,7 @@ internal class RewardsStrings private constructor(private val vietnamese: Boolea
         Notice.NOT_FOUND -> pick("This reward is no longer offered.", "Món quà này không còn nữa.")
         Notice.OFFLINE -> pick("No network. Your cart was not changed.", "Không có mạng. Giỏ chưa thay đổi.")
         Notice.FAILED -> pick("Could not update your cart.", "Chưa cập nhật được giỏ.")
+        Notice.CART_CHANGED -> pick("Your cart changed. Check it and redeem again.", "Giỏ quà vừa thay đổi. Xem lại rồi đổi.")
     }
 
     companion object {

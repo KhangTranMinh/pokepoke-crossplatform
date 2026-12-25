@@ -26,7 +26,7 @@ interface HostCallbacks {
 - App chính chỉ cho `send` gọi đúng các đường dẫn §18, `v1/me/credit` và `v1/features`; khác → `send` ném lỗi: Android ném `IllegalArgumentException`; iOS gọi `failure(...)`, phía Kotlin thành `IllegalStateException`. Trang coi mọi lỗi khác `HostNetworkException` là lỗi chung.
 - Đóng trang thì hủy request đang chạy.
 
-## Trang làm gì (từ 0.2.0)
+## Trang làm gì (từ 0.3.0)
 
 - `startPath`: `rewards` (kho) hoặc `rewards/cart` (giỏ); giá trị khác mở kho.
 - Back: ở giỏ, nút back của trang và back hệ thống (Android, trang tự bắt) đều về kho. Ở kho, nút đóng của trang gọi `onClose()`, còn back hệ thống do app chính xử lý.
@@ -35,7 +35,17 @@ interface HostCallbacks {
 - `401`, `426`, `403 feature_disabled`: trang không hiện lỗi, chờ app chính đóng.
 - `onCreditChanged`: số dư của response thành công, chỉ khi khác lần báo trước (lần đầu luôn báo).
 - `onScreenViewed`: một lần mỗi khi màn được hiện; tạo lại màn hình không báo lại.
-- `onOpenTopup()`: nút nạp credit ở cả hai màn.
+- `onOpenTopup()`: nút nạp credit ở cả hai màn, và khi đổi quà thiếu credit.
+
+## Đổi quà (từ 0.3.0)
+
+- Giỏ → xác nhận → `send("POST", "v1/me/checkout", body)` (§18.3) → thẻ nhận được. Chỉ gửi món đổi được, kèm giá user đang thấy. App chính phải chuyển nguyên `body` và response (kể cả field phụ trong `error`).
+- `checkoutId` là UUID mới cho mỗi lần xác nhận. Kết quả chưa rõ (mất mạng, 408, 5xx, body không đọc được, `send` ném lỗi khác) → trang nói rõ và chỉ cho Thử lại với **đúng mã và món cũ**, hoặc đóng trang. App chính được phép tự gửi lại request này (vd. sau khi refresh token) vì cùng mã thì không trừ hai lần.
+- Trong lúc đang gửi: nút đóng / quay lại tắt, back hệ thống bị bỏ qua, không thêm / bỏ món. Kết quả chưa rõ: back và nút đóng gọi `onClose()`.
+- App chính vẫn gỡ trang giữa chừng (mất phiên, vuốt đóng sheet, mở màn khác thay hẳn) thì request bị hủy, server có thể đã nhận đơn hoặc chưa, và trang **không** gọi `onCreditChanged`: app chính nên tự tải lại số dư sau khi đóng trang. Mở lại trang thì giỏ và số dư lấy từ server; thẻ đã đổi không còn trong giỏ và không đổi lại được, nên không trừ hai lần cho một thẻ.
+- Android hủy tiến trình (hoặc app chính đè màn khác lên rồi quay lại, có giữ saved state) khi đơn đang gửi / chưa rõ: mở lại hiện "chưa rõ kết quả", Thử lại gửi đúng mã cũ. iOS không giữ qua lúc app bị tắt.
+- Server từ chối (chưa trừ gì) → về giỏ, đánh dấu món trong `rewardIds`, tải lại giỏ; lần xác nhận sau dùng mã mới. `price_changed`: user xem giá mới rồi xác nhận lại. `insufficient_credit`: nút `onOpenTopup()`.
+- `onCreditChanged`: sau khi đổi thành công (số dư hiện tại do server trả), và sau lần tải lại nếu số dư khác.
 
 ## iOS
 

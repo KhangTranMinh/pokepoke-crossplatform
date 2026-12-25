@@ -10,7 +10,7 @@ Các trang dùng chung cho app Android và iOS, nhúng vào app native.
 
 ## CMP (`cmp/`)
 
-`rewards` là thư viện (kho quà và giỏ, api.md §18.1, §18.2), `sample` là app Android mẫu chạy với `HostApi` giả: chọn ngôn ngữ, sáng / tối, `themeId`, mức giảm giá, mở thẳng giỏ, và kiểu trả lời của backend (bình thường, trống, mất mạng, lỗi, giỏ đầy, món đã gỡ, đã sở hữu).
+`rewards` là thư viện (kho quà, giỏ và đổi quà, api.md §18.1–§18.3), `sample` là app Android mẫu chạy với `HostApi` giả: chọn ngôn ngữ, sáng / tối, `themeId`, mức giảm giá, mở thẳng giỏ, và kiểu trả lời của backend (bình thường, trống, mất mạng, lỗi, giỏ đầy, món đã gỡ, đã sở hữu; khi đổi quà: hết hàng, không còn đổi được, đã sở hữu, đổi giá, thiếu credit, mất response).
 
 Màu, hình, chữ, nút của trang ở `rewards/src/commonMain/.../RewardsTheme.kt`.
 
@@ -39,8 +39,8 @@ Repo Maven dạng file, commit trong repo app (CI / CD của app build được,
 
 1. Publish như trên, chép `cmp/build/maven/` vào `pokepoke-android/libs-repo/`.
 2. `settings.gradle.kts`: `maven { url = uri("libs-repo"); content { includeGroup("com.khangtm.pokepoke") } }`.
-3. `implementation("com.khangtm.pokepoke:rewards:0.2.0")`.
-4. Nhúng: `RewardsPage(hostApi, config, callbacks)`. App tự ẩn trang khi `onClose()`; back ở kho do app xử lý, ở giỏ trang tự về kho.
+3. `implementation("com.khangtm.pokepoke:rewards:0.3.0")`.
+4. Nhúng: `RewardsPage(hostApi, config, callbacks)`. App tự ẩn trang khi `onClose()`; back ở kho do app xử lý, ở giỏ trang tự về kho. Đổi quà: xem [host-api.md](docs/host-api.md).
 
 Thư viện kéo theo `coil-network-okhttp` (OkHttp của app, bản mới hơn, được Gradle chọn).
 

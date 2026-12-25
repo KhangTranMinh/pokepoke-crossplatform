@@ -6,11 +6,15 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
-// Model của api.md §18.1, §18.2. Đọc dễ dãi: field lạ bỏ qua, độ hiếm lạ coi là thường,
+// Model của api.md §18.1–§18.3. Đọc dễ dãi: field lạ bỏ qua, độ hiếm lạ coi là thường,
 // một món hỏng (thiếu id / giá) chỉ bị bỏ, không làm hỏng cả danh sách.
 
 internal enum class Rarity { COMMON, RARE, ULTRA_RARE }
@@ -76,8 +80,82 @@ internal fun parseCart(body: String?): Cart? {
     )
 }
 
-/** `error.code` của api.md §7. */
-internal fun parseErrorCode(body: String?): String? = (parseObject(body)?.get("error") as? JsonObject)?.string("code")
+/** Response thành công của checkout (§18.3). */
+internal data class Receipt(val items: List<ReceiptLine>, val totalFinalPrice: Int, val creditBalance: Int)
+
+internal data class ReceiptLine(val rewardId: Int, val finalPrice: Int)
+
+internal fun parseReceipt(body: String?): Receipt? {
+    val json = parseObject(body) ?: return null
+    json.int("orderId") ?: return null
+    val items = json["items"] as? JsonArray ?: return null
+    return Receipt(
+        items = items.mapNotNull {
+            val line = it as? JsonObject ?: return@mapNotNull null
+            ReceiptLine(line.int("rewardId") ?: return@mapNotNull null, line.int("finalPrice") ?: return@mapNotNull null)
+        },
+        totalFinalPrice = json.int("totalFinalPrice") ?: return null,
+        creditBalance = json.int("creditBalance") ?: return null,
+    )
+}
+
+/** `error` của api.md §7, kèm field phụ của §18.3. */
+internal data class ApiError(
+    val code: String? = null,
+    val rewardIds: List<Int> = emptyList(),
+    val balance: Int? = null,
+    val required: Int? = null,
+)
+
+internal fun parseError(body: String?): ApiError {
+    val json = parseObject(body)?.get("error") as? JsonObject ?: return ApiError()
+    return ApiError(
+        code = json.string("code"),
+        rewardIds = (json["rewardIds"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.intOrNull },
+        balance = json.int("balance"),
+        required = json.int("required"),
+    )
+}
+
+/** Một đơn đã xác nhận: mã và các món đúng như user đã thấy. Gửi lại thì dùng nguyên đơn. */
+internal data class Order(val checkoutId: String, val items: List<Reward>)
+
+internal fun checkoutBody(order: Order): String = buildJsonObject {
+    put("checkoutId", order.checkoutId)
+    putJsonArray("items") {
+        order.items.forEach {
+            addJsonObject {
+                put("rewardId", it.id)
+                put("finalPrice", it.finalPrice)
+            }
+        }
+    }
+}.toString()
+
+/** Đơn chưa rõ kết quả, để lưu qua lúc tiến trình bị hủy. */
+internal fun encodeOrder(order: Order): String = buildJsonObject {
+    put("checkoutId", order.checkoutId)
+    putJsonArray("items") {
+        order.items.forEach {
+            addJsonObject {
+                put("id", it.id)
+                put("name", it.name)
+                put("rarity", it.rarity.name.lowercase())
+                put("imageUrl", it.imageUrl)
+                put("price", it.price)
+                put("finalPrice", it.finalPrice)
+                put("stock", it.stock)
+            }
+        }
+    }
+}.toString()
+
+internal fun decodeOrder(saved: String?): Order? {
+    val json = parseObject(saved) ?: return null
+    val items = (json["items"] as? JsonArray)?.mapNotNull(::parseReward)
+    if (items.isNullOrEmpty()) return null
+    return Order(json.string("checkoutId") ?: return null, items)
+}
 
 private fun parseObject(body: String?): JsonObject? = try {
     body?.let { Json.parseToJsonElement(it) as? JsonObject }

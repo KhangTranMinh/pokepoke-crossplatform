@@ -19,7 +19,8 @@ import kotlinx.coroutines.SupervisorJob
 /**
  * Trang kho quà để app chính nhúng: kho và giỏ, mở theo [HostConfig.startPath].
  *
- * Nút back hệ thống (Android) ở giỏ quay về kho; ở kho thì app chính xử lý (đóng trang).
+ * Nút back hệ thống (Android) ở giỏ quay về kho; ở kho thì app chính xử lý (đóng trang). Đang gửi đơn
+ * thì back bị bỏ qua; đơn chưa rõ kết quả thì back đóng trang.
  * App chính tự ẩn trang khi nhận [HostCallbacks.onClose]. Trang bị gỡ thì request đang chạy bị hủy;
  * Android tạo lại màn hình thì state và request được giữ.
  */
@@ -43,7 +44,7 @@ fun RewardsPage(
         store.onShown()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { store.reload() }
-    PlatformBackHandler(enabled = state.screen != Screen.SHOP) { store.back() }
+    PlatformBackHandler(enabled = state.screen != Screen.SHOP) { if (!store.back()) store.close() }
 
     RewardsTheme(config.darkTheme, config.themeId) {
         RewardsContent(state, strings, store.actions(), modifier)
@@ -57,7 +58,18 @@ internal fun rememberRewardsStore(
     initialScreen: Screen,
     scope: () -> CoroutineScope,
 ): RewardsStore {
-    val store = retain { RewardsStore(hostApi, callbacks, initialScreen, scope()) }
+    // Đơn đang gửi / chưa rõ kết quả còn được lưu cho lúc tiến trình bị hủy: mở lại vẫn gửi lại đúng mã cũ.
+    var savedOrder by rememberSaveable { mutableStateOf<String?>(null) }
+    val store = retain { RewardsStore(hostApi, callbacks, initialScreen, scope(), decodeOrder(savedOrder)) }
+    LaunchedEffect(store) {
+        store.state.collect { state ->
+            savedOrder = when (val checkout = state.checkout) {
+                is Checkout.Sending -> encodeOrder(checkout.order)
+                is Checkout.Unknown -> encodeOrder(checkout.order)
+                else -> null
+            }
+        }
+    }
     // Sau khi tạo lại màn hình, app chính đưa object mới. Gán ngay lúc compose chứ không dùng SideEffect:
     // effect theo vòng đời (tải lại khi resume) chạy trước SideEffect.
     store.hostApi = hostApi
@@ -74,4 +86,9 @@ private fun RewardsStore.actions() = RewardsActions(
     retry = ::reload,
     refresh = ::pullToRefresh,
     dismissNotice = ::dismissNotice,
+    dismissRefusal = ::dismissRefusal,
+    checkout = ::startCheckout,
+    confirm = ::confirmCheckout,
+    retryCheckout = ::retryCheckout,
+    finishCheckout = ::dismissCheckout,
 )
