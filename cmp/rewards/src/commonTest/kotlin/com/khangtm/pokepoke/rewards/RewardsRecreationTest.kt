@@ -1,0 +1,75 @@
+package com.khangtm.pokepoke.rewards
+
+import androidx.compose.runtime.AbstractApplier
+import androidx.compose.runtime.Composition
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.retain.LocalRetainedValuesStore
+import androidx.compose.runtime.retain.ManagedRetainedValuesStore
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+
+/** Chạy `rememberRewardsStore` trong composition thật (không giao diện), như khi Android tạo lại màn hình. */
+class RewardsRecreationTest {
+    private class NoApplier : AbstractApplier<Unit>(Unit) {
+        override fun insertTopDown(index: Int, instance: Unit) = Unit
+        override fun insertBottomUp(index: Int, instance: Unit) = Unit
+        override fun remove(index: Int, count: Int) = Unit
+        override fun move(from: Int, to: Int, count: Int) = Unit
+        override fun onClear() = Unit
+    }
+
+    private val retained = ManagedRetainedValuesStore().apply { onContentEnteredComposition() }
+
+    private fun TestScope.compose(host: HostApi, callbacks: HostCallbacks, onStore: (RewardsStore) -> Unit): Composition {
+        val composition = Composition(NoApplier(), Recomposer(backgroundScope.coroutineContext))
+        composition.setContent {
+            CompositionLocalProvider(LocalRetainedValuesStore provides retained) {
+                onStore(rememberRewardsStore(host, callbacks, Screen.SHOP) { pageScope() })
+            }
+        }
+        return composition
+    }
+
+    @Test
+    fun `recreation keeps the state and the running request and uses the new host objects`() = runTest {
+        val host = FakeHost()
+        val oldCallbacks = FakeCallbacks()
+        val newCallbacks = FakeCallbacks()
+        var first: RewardsStore? = null
+        var second: RewardsStore? = null
+        val composition = compose(host, oldCallbacks) { first = it }
+        assertNotNull(first).onShown()
+
+        retained.onContentExitComposition()
+        composition.dispose()
+        compose(host, newCallbacks) { second = it }
+        retained.onContentEnteredComposition()
+
+        assertSame(first, second)
+        assertNotNull(second).onShown()
+        assertEquals(1, host.requests.size)
+        host.last.reply(shopJson(rewardJson(1)))
+        assertNotNull(second.state.value.shop.data)
+        // Màn không báo lại; số dư báo qua callbacks mới.
+        assertEquals(listOf("screen rewards"), oldCallbacks.events)
+        assertEquals(listOf("credit 520"), newCallbacks.events)
+    }
+
+    @Test
+    fun `removing the page for good cancels the running request`() = runTest {
+        val host = FakeHost()
+        var store: RewardsStore? = null
+        val composition = compose(host, FakeCallbacks()) { store = it }
+        assertNotNull(store).onShown()
+
+        composition.dispose()
+
+        assertTrue(host.last.cancelled)
+    }
+}

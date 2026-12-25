@@ -2,7 +2,7 @@
 
 > `Cxx` cho CMP, `Fxx` cho Flutter. Làm tuần tự, mỗi lần một task. Hợp đồng: [host-api.md](host-api.md), backend [api.md](../../pokepoke-backend/docs/api.md) §18.
 >
-> Mỗi task một branch `task/Cxx-<slug>` từ `main`, đúng 1 commit, push, tạo PR rồi dừng; chỉ user merge. Xem `CLAUDE.md`. Tag riêng: `cmp-v0.1.0`, `flutter-v0.1.0`.
+> Các task làm liền nhau, không chờ merge: mỗi task một branch `task/Cxx-<slug>` (xếp chồng trên branch task trước nếu nó chưa merge), đúng 1 commit, review trước khi mở PR; user merge theo đúng thứ tự. Xem `CLAUDE.md`. Tag riêng: `cmp-v0.1.0`, `flutter-v0.1.0`.
 
 ## Đợt 0: thử tích hợp (xong trước đợt 3, không chặn đợt 1 và 2)
 
@@ -15,10 +15,14 @@ Sau C01 + T39 (Android) + I25 (iOS): ổn trên cả hai app thì làm tiếp C0
 
 ## Đợt 3: trang đổi quà
 
-- [ ] **C02: Danh sách và giỏ.** api.md §18.1, §18.2. Trạng thái tải / trống / lỗi / mất mạng; hết hàng, đã sở hữu; giá gốc và giá đã giảm; giỏ ghi rõ "chưa giữ chỗ"; kéo để làm mới; en / vi; sáng / tối; màu theo `themeId`.
+- [x] **C02: Danh sách và giỏ.** api.md §18.1, §18.2. Trạng thái tải / trống / lỗi / mất mạng; hết hàng, đã sở hữu; giá gốc và giá đã giảm; giỏ ghi rõ "chưa giữ chỗ"; kéo để làm mới; en / vi; sáng / tối; màu theo `themeId`.
 - [ ] **C03: Checkout.** api.md §18.3. `checkoutId` mới cho mỗi lần xác nhận, giữ nguyên khi gửi lại do lỗi mạng; đủ 5 lỗi; giá đổi thì hỏi lại; thành công thì hiện thẻ và gọi `onCreditChanged`.
   - DoD: kịch bản "hai người tranh món cuối" với `HostApi` giả.
 
 ## Đợt 3b: bộ sưu tập
 
 - [ ] **F01: Bộ sưu tập Flutter.** api.md §18.4. `flutter/collection`, cùng hợp đồng `HostApi` qua platform channel. Lưới thẻ, lật thẻ, hiệu ứng. Ghi lại dung lượng tăng thêm và thời gian mở lần đầu để so với CMP.
+
+## Sau đợt 3b: làm lại giao diện
+
+- [ ] **C10: Làm lại giao diện trang CMP.** Thiết kế trung tính giữa Android và iOS, không giống Material, không thua bản SwiftUI. Màu, hình, chữ, khoảng cách, nút đang gom ở `cmp/rewards/.../RewardsTheme.kt`; chạy lại ảnh chụp en / vi, sáng / tối, chữ to, màn hẹp.

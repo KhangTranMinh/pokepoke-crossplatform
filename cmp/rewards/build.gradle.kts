@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.khangtm.pokepoke"
-version = "0.1.0"
+version = "0.2.0"
 
 kotlin {
     android {
@@ -20,7 +20,8 @@ kotlin {
             }
         }
         minSdk = libs.versions.minSdk.get().toInt()
-        withHostTest {}
+        // Compose runtime ghi log qua android.util.Log; test trên máy thì bỏ qua.
+        withHostTest { isReturnDefaultValues = true }
     }
 
     val xcframework = XCFramework("PokePokeRewards")
@@ -41,6 +42,9 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.coil.compose)
             implementation(libs.coroutines.core)
+            implementation(libs.compose.runtime.retain)
+            implementation(libs.lifecycle.runtime.compose)
+            implementation(libs.serialization.json)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -48,11 +52,19 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.coil.network.okhttp)
+            implementation(libs.androidx.activity.compose)
         }
         iosMain.dependencies {
             implementation(libs.coil.network.ktor3)
             implementation(libs.ktor.client.darwin)
         }
+    }
+}
+
+// Chọn simulator cho test iOS (vd. -PiosTestDevice="iPhone 17") khi không muốn dùng máy mặc định.
+providers.gradleProperty("iosTestDevice").orNull?.let { name ->
+    tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+        device.set(name)
     }
 }
 
