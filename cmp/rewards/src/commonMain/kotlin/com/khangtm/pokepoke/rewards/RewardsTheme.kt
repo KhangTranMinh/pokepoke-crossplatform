@@ -143,7 +143,7 @@ internal fun PokeButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val (background, content) = when {
-        kind == ButtonKind.PLAIN -> Color.Transparent to colors.accent
+        kind == ButtonKind.PLAIN -> Color.Transparent to if (enabled) colors.accent else colors.muted
         !enabled -> colors.outline to colors.muted
         kind == ButtonKind.PRIMARY -> colors.accent to colors.onAccent
         else -> Color.Transparent to colors.accent
@@ -166,8 +166,17 @@ internal fun PokeButton(
 }
 
 @Composable
-internal fun PokeCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().clip(Shapes.card).background(colors.surface).padding(Space.m), content = content)
+internal fun PokeCard(
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    // Viền chỉ để dễ thấy; chỗ dùng phải kèm chữ.
+    val border = if (highlighted) Modifier.border(2.dp, colors.warning, Shapes.card) else Modifier
+    Column(
+        modifier.fillMaxWidth().then(border).clip(Shapes.card).background(colors.surface).padding(Space.m),
+        content = content,
+    )
 }
 
 /** Nhãn trạng thái: luôn có chữ, không chỉ dựa vào màu. */

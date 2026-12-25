@@ -24,3 +24,11 @@
 | 2026-12-25 | C02 | Số trên nút giỏ: số món của giỏ đã tải, chưa tải thì đếm `inCart` trong kho. Tiền và số dư chỉ lấy từ server | Món đã tắt chỉ có trong giỏ nên số có thể tăng sau khi mở giỏ |
 | 2026-12-25 | C02 | Bỏ màn thử C01. Lối vào thử của hai app giờ mở thẳng kho quà, API public không đổi; thư viện 0.2.0 | Không còn gì cần màn thử |
 | 2026-12-25 | C02 | Đo: AAR 35 830 → 155 897 byte; binary iOS 32,9 → 34,0 MB. Dependency mới: `runtime-retain`, `lifecycle-runtime-compose`, `kotlinx-serialization-json`, `activity-compose`. Test iOS nhận `-PiosTestDevice` | So với bản C01 đang commit trong hai app |
+| 2026-12-25 | C03 | Bước xác nhận / đang gửi / chưa rõ / nhận thẻ thay chỗ giỏ trong cùng màn `cart`, không thêm route hay dialog; không báo `onScreenViewed` | Contract `HostCallbacks` chỉ có `rewards` / `cart` |
+| 2026-12-25 | C03 | `checkoutId` bằng `kotlin.uuid.Uuid.random()`; đơn đang gửi / chưa rõ nằm trong store (`retain`) và được lưu thêm bằng `rememberSaveable` | Tiến trình Android bị hủy giữa chừng vẫn gửi lại đúng mã cũ |
+| 2026-12-25 | C03 | Chỉ 4xx (trừ 408, và 429 khi gửi lại) là chắc chắn chưa trừ. Mọi thứ khác (mất mạng, 5xx, body không đọc được, `send` ném lỗi) là chưa rõ, chỉ được gửi lại đúng đơn hoặc đóng trang | Không bao giờ trừ hai lần; đơn đã tạo thì cùng mã luôn trả `200` |
+| 2026-12-25 | C03 | Đang gửi: nút quay lại tắt, back hệ thống bị bỏ qua. Chưa rõ: back / ✕ đóng trang. App chính gỡ trang thì hủy request; không gọi `onCreditChanged`, giỏ lần mở sau lấy từ server | Đóng giữa chừng không làm trừ hai lần: thẻ đã đổi thì không đổi lại được |
+| 2026-12-25 | C03 | Bị từ chối thì về giỏ, đánh dấu món, tắt nút đổi tới khi giỏ mới về; `price_changed` không tự mở lại bước xác nhận | User thấy giá mới trong giỏ rồi mới xác nhận, không lỡ tay bấm |
+| 2026-12-25 | C03 | Giỏ tải lại làm món / giá đổi trong lúc đang hỏi xác nhận thì đóng bước xác nhận, báo giỏ đã đổi | Chỉ gửi giá user đang thấy |
+| 2026-12-25 | C03 | Tổng ở bước xác nhận là tổng giá các món gửi đi. Thành công: bỏ giỏ đang hiện rồi tải lại, số dư lấy từ response | Đúng bằng số server sẽ trừ |
+| 2026-12-25 | C03 | Thư viện 0.3.0, API public không đổi, không thêm dependency | Như C02 |

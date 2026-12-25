@@ -32,7 +32,7 @@ internal fun errorResponse(status: Int, code: String) = HostResponse(status, """
 
 /** App chính giả: mỗi request chờ tới khi test trả lời. */
 internal class FakeHost : HostApi {
-    class Request(val method: String, val path: String) {
+    class Request(val method: String, val path: String, val body: String? = null) {
         val response = CompletableDeferred<HostResponse>()
         var cancelled = false
 
@@ -52,7 +52,7 @@ internal class FakeHost : HostApi {
     val last get() = requests.last()
 
     override suspend fun send(method: String, path: String, body: String?): HostResponse {
-        val request = Request(method, path)
+        val request = Request(method, path, body)
         requests += request
         try {
             return request.response.await()

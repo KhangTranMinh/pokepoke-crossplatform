@@ -2,6 +2,7 @@ package com.khangtm.pokepoke.rewards
 
 import androidx.compose.runtime.retain.RetainObserver
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -26,7 +27,32 @@ internal fun startScreen(startPath: String): Screen = Screen.entries.firstOrNull
 internal enum class LoadError { OFFLINE, FAILED }
 
 /** Lỗi của một lần thêm / bỏ món, hiện thành thông báo trên màn. */
-internal enum class Notice { OWNED, CART_FULL, NOT_FOUND, OFFLINE, FAILED }
+internal enum class Notice { OWNED, CART_FULL, NOT_FOUND, OFFLINE, FAILED, CART_CHANGED }
+
+/** Bước đổi quà đang hiện đè lên giỏ. */
+internal sealed interface Checkout {
+    /** Chờ user xác nhận đúng các món và giá này. */
+    data class Confirm(val items: List<Reward>) : Checkout
+
+    data class Sending(val order: Order) : Checkout
+
+    /** Không biết server đã nhận đơn chưa: chỉ được gửi lại đúng [order]. */
+    data class Unknown(val order: Order, val offline: Boolean) : Checkout
+
+    data class Done(val cards: List<Reward>, val totalFinalPrice: Int) : Checkout
+}
+
+internal enum class RefusalReason { OUT_OF_STOCK, UNAVAILABLE, OWNED, PRICE_CHANGED, INSUFFICIENT_CREDIT, OTHER }
+
+/** Server từ chối đơn, chắc chắn chưa trừ gì. */
+internal data class Refusal(
+    val reason: RefusalReason,
+    val rewardIds: Set<Int> = emptySet(),
+    /** Tên các món đó, lấy từ đơn: món có thể không còn trong giỏ mới. */
+    val names: List<String> = emptyList(),
+    val balance: Int? = null,
+    val required: Int? = null,
+)
 
 internal data class Loadable<T>(val data: T? = null, val loading: Boolean = false, val error: LoadError? = null)
 
@@ -41,13 +67,20 @@ internal data class RewardsState(
     val notice: Notice? = null,
     /** User đang kéo để làm mới. */
     val refreshing: Boolean = false,
+    val checkout: Checkout? = null,
+    val refusal: Refusal? = null,
+    /** Đơn vừa bị từ chối, giỏ mới chưa về: chưa cho đổi tiếp. */
+    val cartStale: Boolean = false,
 ) {
     val cartCount: Int get() = cart.data?.items?.size ?: shop.data?.items?.count { it.inCart } ?: 0
+
+    val canCheckout: Boolean
+        get() = checkout == null && !cartStale && pending.isEmpty() && cart.data?.items?.any { it.redeemable } == true
 }
 
 private sealed interface Reply<out T> {
     data class Success<T>(val value: T) : Reply<T>
-    data class Rejected(val status: Int, val code: String?) : Reply<Nothing>
+    data class Rejected(val status: Int, val error: ApiError) : Reply<Nothing>
     data object Offline : Reply<Nothing>
     data object Failed : Reply<Nothing>
 
@@ -67,8 +100,17 @@ internal class RewardsStore(
     var callbacks: HostCallbacks,
     initialScreen: Screen,
     private val scope: CoroutineScope,
+    /** Đơn đã gửi mà chưa biết kết quả từ lần chạy trước (tiến trình bị hủy). */
+    restoredOrder: Order? = null,
+    private val newCheckoutId: () -> String = { Uuid.random().toString() },
 ) : RetainObserver {
-    private val _state = MutableStateFlow(RewardsState(initialScreen))
+    private val _state = MutableStateFlow(
+        if (restoredOrder == null) {
+            RewardsState(initialScreen)
+        } else {
+            RewardsState(Screen.CART, checkout = Checkout.Unknown(restoredOrder, offline = false))
+        },
+    )
     val state: StateFlow<RewardsState> = _state.asStateFlow()
 
     private val queue = Mutex()
@@ -90,11 +132,46 @@ internal class RewardsStore(
 
     fun openCart() = navigate(Screen.CART)
 
-    /** Trả `false` khi không còn màn nào để lùi: nơi gọi đóng trang. */
+    /**
+     * Trả `false` khi không còn chỗ để lùi: nơi gọi đóng trang. Đang gửi đơn thì không lùi được;
+     * đơn chưa rõ kết quả thì chỉ còn đóng trang.
+     */
     fun back(): Boolean {
-        if (_state.value.screen == Screen.SHOP) return false
-        navigate(Screen.SHOP)
+        when (_state.value.checkout) {
+            is Checkout.Confirm, is Checkout.Done -> dismissCheckout()
+            is Checkout.Sending -> Unit
+            is Checkout.Unknown -> return false
+            null -> {
+                if (_state.value.screen == Screen.SHOP) return false
+                navigate(Screen.SHOP)
+            }
+        }
         return true
+    }
+
+    /** Mở bước xác nhận với các món đổi được và giá đang hiện. */
+    fun startCheckout() {
+        val state = _state.value
+        if (state.screen != Screen.CART || !state.canCheckout) return
+        val items = state.cart.data?.items?.filter { it.redeemable } ?: return
+        _state.update { it.copy(checkout = Checkout.Confirm(items), notice = null, refusal = null) }
+    }
+
+    /** Mỗi lần xác nhận một mã mới. Bấm hai lần chỉ gửi một: lần sau state đã là [Checkout.Sending]. */
+    fun confirmCheckout() {
+        val confirm = _state.value.checkout as? Checkout.Confirm ?: return
+        send(Order(newCheckoutId(), confirm.items), resend = false)
+    }
+
+    /** Gửi lại đúng đơn cũ: server trả đơn đã tạo nếu có, nên không trừ hai lần. */
+    fun retryCheckout() {
+        val unknown = _state.value.checkout as? Checkout.Unknown ?: return
+        send(unknown.order, resend = true)
+    }
+
+    /** Bỏ bước xác nhận hoặc đóng màn kết quả. */
+    fun dismissCheckout() = _state.update {
+        if (it.checkout is Checkout.Confirm || it.checkout is Checkout.Done) it.copy(checkout = null) else it
     }
 
     fun close() {
@@ -115,12 +192,14 @@ internal class RewardsStore(
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
+    fun dismissRefusal() = _state.update { it.copy(refusal = null) }
+
     fun add(rewardId: Int) = change("PUT", rewardId)
 
     fun remove(rewardId: Int) = change("DELETE", rewardId)
 
     private fun navigate(screen: Screen) {
-        _state.update { it.copy(screen = screen, notice = null, refreshing = false) }
+        _state.update { it.copy(screen = screen, notice = null, refusal = null, refreshing = false) }
     }
 
     private fun load(screen: Screen) {
@@ -160,8 +239,9 @@ internal class RewardsStore(
     }
 
     private fun change(method: String, rewardId: Int) {
-        if (rewardId in _state.value.pending) return
-        _state.update { it.copy(pending = it.pending + rewardId, notice = null) }
+        // Đang đổi quà thì giỏ không được đổi.
+        if (_state.value.checkout != null || rewardId in _state.value.pending) return
+        _state.update { it.copy(pending = it.pending + rewardId, notice = null, refusal = null) }
         launchQueued {
             try {
                 it {
@@ -179,6 +259,81 @@ internal class RewardsStore(
         }
     }
 
+    private fun send(order: Order, resend: Boolean) {
+        _state.update { it.copy(checkout = Checkout.Sending(order), notice = null, refusal = null) }
+        launchQueued {
+            it {
+                when (val reply = request("POST", "v1/me/checkout", ::parseReceipt, checkoutBody(order))) {
+                    is Reply.Success -> succeeded(order, reply.value)
+                    is Reply.Rejected -> if (reply.meansNotCharged(resend)) refused(order, reply) else unknown(order)
+                    Reply.Offline -> unknown(order, offline = true)
+                    Reply.Failed -> unknown(order)
+                    // App chính đóng trang. Lần gửi đầu chắc chắn chưa được nhận; gửi lại thì lần trước vẫn chưa rõ.
+                    Reply.HostHandles -> if (resend) unknown(order) else _state.update { it.copy(checkout = null) }
+                }
+            }
+        }
+    }
+
+    /**
+     * Chỉ 4xx mới chắc chắn server không tạo đơn (đơn đã tạo thì cùng mã luôn trả `200`). 408 là chưa rõ;
+     * 429 khi gửi lại không nói gì về lần gửi trước.
+     */
+    private fun Reply.Rejected.meansNotCharged(resend: Boolean) =
+        status in 400..499 && status != 408 && !(status == 429 && resend)
+
+    private fun unknown(order: Order, offline: Boolean = false) =
+        _state.update { it.copy(checkout = Checkout.Unknown(order, offline)) }
+
+    private fun succeeded(order: Order, receipt: Receipt) {
+        val prices = receipt.items.associate { it.rewardId to it.finalPrice }
+        val cards = order.items.filter { it.id in prices }.map { it.copy(finalPrice = prices.getValue(it.id)) }
+        _state.update { state ->
+            val shop = state.shop.data?.let { shop ->
+                shop.copy(
+                    items = shop.items.map { if (it.id in prices) it.copy(owned = true, inCart = false) else it },
+                    creditBalance = receipt.creditBalance,
+                )
+            }
+            state.copy(
+                checkout = Checkout.Done(cards, receipt.totalFinalPrice),
+                // Giỏ cũ còn món vừa đổi: bỏ, tải lại.
+                cart = Loadable(),
+                shop = state.shop.copy(data = shop),
+                balance = receipt.creditBalance,
+                cartStale = false,
+            )
+        }
+        reportBalance(receipt.creditBalance)
+        load(Screen.CART)
+        load(Screen.SHOP)
+    }
+
+    private fun refused(order: Order, reply: Reply.Rejected) {
+        val error = reply.error
+        val reason = when (error.code) {
+            "reward_out_of_stock" -> RefusalReason.OUT_OF_STOCK
+            "reward_unavailable" -> RefusalReason.UNAVAILABLE
+            "reward_owned" -> RefusalReason.OWNED
+            "price_changed" -> RefusalReason.PRICE_CHANGED
+            "insufficient_credit" -> RefusalReason.INSUFFICIENT_CREDIT
+            else -> RefusalReason.OTHER
+        }
+        val ids = error.rewardIds.toSet()
+        val refusal = Refusal(
+            reason = reason,
+            rewardIds = ids,
+            names = order.items.filter { it.id in ids }.map { it.name },
+            balance = error.balance,
+            required = error.required,
+        )
+        _state.update {
+            it.copy(checkout = null, refusal = refusal, cartStale = true, balance = error.balance ?: it.balance)
+        }
+        load(Screen.CART)
+        load(Screen.SHOP)
+    }
+
     /**
      * Chạy [block] trong scope của trang; phần đưa vào `queued` đợi tới lượt. Đang chờ mà trang đóng thì bỏ:
      * hủy request đang chạy sẽ mở khóa trước khi các job đang chờ kịp bị hủy.
@@ -193,8 +348,8 @@ internal class RewardsStore(
     private fun rejected(reply: Reply.Rejected) {
         val notice = when {
             reply.status == 404 -> Notice.NOT_FOUND
-            reply.code == "reward_owned" -> Notice.OWNED
-            reply.code == "cart_full" -> Notice.CART_FULL
+            reply.error.code == "reward_owned" -> Notice.OWNED
+            reply.error.code == "cart_full" -> Notice.CART_FULL
             else -> Notice.FAILED
         }
         notify(notice)
@@ -223,14 +378,22 @@ internal class RewardsStore(
                     creditBalance = cart.creditBalance,
                 )
             }
+            // Giỏ đổi trong lúc đang hỏi xác nhận: hỏi lại từ giỏ mới, không gửi giá user chưa thấy.
+            val confirm = state.checkout as? Checkout.Confirm
+            val changed = confirm != null && cart.items.filter { it.redeemable }.lines() != confirm.items.lines()
             state.copy(
                 cart = state.cart.copy(data = cart, error = null),
                 shop = state.shop.copy(data = shop),
                 balance = cart.creditBalance,
+                cartStale = false,
+                checkout = if (changed) null else state.checkout,
+                notice = if (changed) Notice.CART_CHANGED else state.notice,
             )
         }
         reportBalance(cart.creditBalance)
     }
+
+    private fun List<Reward>.lines() = associate { it.id to it.finalPrice }
 
     private fun reportBalance(balance: Int) {
         if (balance == reportedBalance) return
@@ -238,9 +401,14 @@ internal class RewardsStore(
         callbacks.onCreditChanged(balance)
     }
 
-    private suspend fun <T> request(method: String, path: String, parse: (String?) -> T?): Reply<T> {
+    private suspend fun <T> request(
+        method: String,
+        path: String,
+        parse: (String?) -> T?,
+        body: String? = null,
+    ): Reply<T> {
         val response = try {
-            hostApi.send(method, path, null)
+            hostApi.send(method, path, body)
         } catch (e: CancellationException) {
             throw e
         } catch (e: HostNetworkException) {
@@ -249,11 +417,11 @@ internal class RewardsStore(
             return Reply.Failed
         }
         if (response.status == 200) return parse(response.body)?.let { Reply.Success(it) } ?: Reply.Failed
-        val code = parseErrorCode(response.body)
+        val error = parseError(response.body)
         return when {
             response.status == 401 || response.status == 426 -> Reply.HostHandles
-            response.status == 403 && code == "feature_disabled" -> Reply.HostHandles
-            else -> Reply.Rejected(response.status, code)
+            response.status == 403 && error.code == "feature_disabled" -> Reply.HostHandles
+            else -> Reply.Rejected(response.status, error)
         }
     }
 

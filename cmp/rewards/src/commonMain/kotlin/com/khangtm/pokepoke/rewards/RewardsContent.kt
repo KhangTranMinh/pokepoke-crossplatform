@@ -31,6 +31,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -55,6 +56,11 @@ internal class RewardsActions(
     val retry: () -> Unit,
     val refresh: () -> Unit,
     val dismissNotice: () -> Unit,
+    val dismissRefusal: () -> Unit,
+    val checkout: () -> Unit,
+    val confirm: () -> Unit,
+    val retryCheckout: () -> Unit,
+    val finishCheckout: () -> Unit,
 )
 
 /** Giao diện không giữ state: vẽ đúng [state]. */
@@ -76,13 +82,18 @@ internal fun RewardsContent(
                 .fillMaxSize()
                 .windowInsetsPadding(insets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
         ) {
+            val bottom = insets.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
+            val padding = PaddingValues(start = Space.l, end = Space.l, top = Space.s, bottom = bottom + Space.l)
+            val checkout = state.checkout
+            if (checkout != null) {
+                CheckoutContent(checkout, state.balance, strings, actions, padding)
+                return@Column
+            }
             Header(state, strings, actions)
             state.notice?.let { Banner(strings.notice(it), strings.dismiss, actions.dismissNotice) }
             val slot = if (state.screen == Screen.SHOP) state.shop else state.cart
             val error = slot.error
             if (slot.data != null && error != null) Banner(strings.loadError(error), strings.retry, actions.retry)
-            val bottom = insets.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
-            val padding = PaddingValues(start = Space.l, end = Space.l, top = Space.s, bottom = bottom + Space.l)
             Refreshable(state.refreshing, strings, actions.refresh, Modifier.weight(1f)) {
                 when (state.screen) {
                     Screen.SHOP -> ShopList(state, strings, actions, shopList, padding)
@@ -121,13 +132,29 @@ private fun Header(state: RewardsState, strings: RewardsStrings, actions: Reward
 }
 
 @Composable
-private fun Banner(text: String, action: String, onAction: () -> Unit) {
-    Box(Modifier.padding(horizontal = Space.l, vertical = Space.xs)) {
+private fun Banner(
+    text: String,
+    action: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier.padding(horizontal = Space.l, vertical = Space.xs),
+) {
+    Box(modifier) {
         PokeCard(Modifier.border(1.dp, colors.warning, Shapes.card).semantics { liveRegion = LiveRegionMode.Polite }) {
             PokeText(text, color = colors.warning)
             PokeButton(action, onAction, Modifier.align(Alignment.End), ButtonKind.PLAIN)
         }
     }
+}
+
+@Composable
+private fun RefusalBanner(refusal: Refusal, strings: RewardsStrings, actions: RewardsActions) {
+    val topUp = refusal.reason == RefusalReason.INSUFFICIENT_CREDIT
+    Banner(
+        strings.refusal(refusal),
+        if (topUp) strings.topUp else strings.dismiss,
+        if (topUp) actions.openTopup else actions.dismissRefusal,
+        Modifier,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -223,12 +250,18 @@ private fun CartList(
     padding: PaddingValues,
 ) {
     val cart = state.cart.data
+    // Nút đổi quà nằm cuối danh sách: bị từ chối thì cuộn về đầu để thấy lý do.
+    LaunchedEffect(state.refusal) {
+        if (state.refusal != null) list.scrollToItem(0)
+    }
     LazyColumn(
         Modifier.fillMaxSize(),
         list,
         contentPadding = padding,
         verticalArrangement = Arrangement.spacedBy(Space.m),
     ) {
+        // Nằm trong danh sách: chữ to hay tên dài thì vẫn cuộn được.
+        state.refusal?.let { item(key = "refusal") { RefusalBanner(it, strings, actions) } }
         if (cart == null) {
             placeholder(state.cart, strings, actions)
             return@LazyColumn
@@ -240,9 +273,10 @@ private fun CartList(
         }
         item { PokeText(strings.notReserved, style = Type.heading) }
         items(cart.items, key = { it.id }) { reward ->
-            RewardCard(reward, reward.id in state.pending, strings, actions, inCartScreen = true)
+            val marked = state.refusal?.takeIf { reward.id in it.rewardIds }?.reason
+            RewardCard(reward, reward.id in state.pending, strings, actions, inCartScreen = true, marked = marked)
         }
-        item { Totals(cart, strings) }
+        item { Totals(cart, state.canCheckout, strings, actions) }
     }
 }
 
@@ -262,7 +296,7 @@ private fun Wallet(balance: Int?, discountPercent: Int, strings: RewardsStrings,
 }
 
 @Composable
-private fun Totals(cart: Cart, strings: RewardsStrings) {
+private fun Totals(cart: Cart, canCheckout: Boolean, strings: RewardsStrings, actions: RewardsActions) {
     PokeCard {
         PokeText(strings.total, style = Type.caption, color = colors.muted)
         PriceLabel(
@@ -271,15 +305,13 @@ private fun Totals(cart: Cart, strings: RewardsStrings) {
             spoken = strings.priceSpoken(cart.totalFinalPrice, cart.totalPrice),
         )
         if (cart.items.any { !it.redeemable }) PokeText(strings.excluded, style = Type.caption, color = colors.muted)
-        // C03 làm checkout: tới lúc đó nút tắt và nói rõ.
         PokeButton(
             strings.checkout,
-            onClick = {},
+            actions.checkout,
             Modifier.fillMaxWidth().padding(top = Space.m),
             ButtonKind.PRIMARY,
-            enabled = false,
+            enabled = canCheckout,
         )
-        PokeText(strings.checkoutSoon, Modifier.padding(top = Space.xs), Type.caption, colors.muted)
     }
 }
 
@@ -290,22 +322,23 @@ private fun RewardCard(
     strings: RewardsStrings,
     actions: RewardsActions,
     inCartScreen: Boolean = false,
+    marked: RefusalReason? = null,
 ) {
     // Trong giỏ, món không đổi được thì ảnh mờ đi (kèm nhãn chữ).
     val dimmed = inCartScreen && !reward.redeemable
-    PokeCard {
+    PokeCard(highlighted = marked != null) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // Màn hẹp hoặc chữ to: ảnh nằm trên, chữ được cả bề ngang.
             val stacked = maxWidth / LocalDensity.current.fontScale < 240.dp
             if (stacked) {
                 Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
                     CardImage(reward, dimmed, Modifier.width(120.dp).align(Alignment.CenterHorizontally))
-                    CardText(reward, pending, strings, actions, inCartScreen)
+                    CardText(reward, pending, strings, actions, inCartScreen, marked)
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
                     CardImage(reward, dimmed, Modifier.width(96.dp))
-                    CardText(reward, pending, strings, actions, inCartScreen)
+                    CardText(reward, pending, strings, actions, inCartScreen, marked)
                 }
             }
         }
@@ -314,7 +347,7 @@ private fun RewardCard(
 
 /** Khung theo tỉ lệ thẻ 600:825; ảnh (kể cả placeholder vuông) co vừa khung. */
 @Composable
-private fun CardImage(reward: Reward, dimmed: Boolean, modifier: Modifier) {
+internal fun CardImage(reward: Reward, dimmed: Boolean, modifier: Modifier) {
     AsyncImage(
         model = reward.imageUrl,
         // Tên thẻ đã ở ngay bên cạnh.
@@ -335,6 +368,7 @@ private fun CardText(
     strings: RewardsStrings,
     actions: RewardsActions,
     inCartScreen: Boolean,
+    marked: RefusalReason?,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
         PokeText(reward.name, style = Type.heading)
@@ -356,6 +390,7 @@ private fun CardText(
                     PokeText(strings.left(reward.stock), style = Type.caption, color = colors.muted)
             }
             if (reward.inCart && !inCartScreen) Badge(strings.inCart, colors.accent)
+            if (marked != null) Badge(strings.marked(marked), colors.warning)
         }
         val button = Modifier.fillMaxWidth()
         if (reward.inCart) {
