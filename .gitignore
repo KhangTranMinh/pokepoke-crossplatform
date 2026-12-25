@@ -1,0 +1,25 @@
+# Bí mật
+/configs/credentials/
+.env
+*.env
+local.properties
+*.jks
+*.keystore
+
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+
+# Xcode
+xcuserdata/
+DerivedData/
+
+# Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+
+# IDE / hệ điều hành
+.idea/
+*.iml
+.DS_Store

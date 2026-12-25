@@ -1,0 +1,24 @@
+# Danh sách task
+
+> `Cxx` cho CMP, `Fxx` cho Flutter. Làm tuần tự, mỗi lần một task. Hợp đồng: [host-api.md](host-api.md), backend [api.md](../../pokepoke-backend/docs/api.md) §18.
+>
+> Mỗi task một branch `task/Cxx-<slug>` từ `main`, đúng 1 commit, push, tạo PR rồi dừng; chỉ user merge. Xem `CLAUDE.md`. Tag riêng: `cmp-v0.1.0`, `flutter-v0.1.0`.
+
+## Đợt 0: thử tích hợp (xong trước đợt 3, không chặn đợt 1 và 2)
+
+- [ ] **C00 (user):** folder, git và repo GitHub đã có (2026-12-25). Còn lại: `configs/credentials/.env` như các repo khác.
+- [ ] **C01: Khung Compose Multiplatform.** `cmp/rewards`: thư viện Android `com.khangtm.pokepoke.rewards` + XCFramework `PokePokeRewards` cho iOS simulator. Màn thử: hiện ngôn ngữ, sáng / tối; nút gọi `send("GET", "v1/features", null)` rồi hiện mã trạng thái; nút đóng; danh sách 200 dòng có ảnh để thử cuộn. App mẫu chạy với `HostApi` giả.
+  - Version Kotlin / Compose phải hợp với app Android (Kotlin 2.4.21, Compose BOM 2026.11.01 lúc viết). Cách app lấy thư viện: `mavenLocal` hoặc file trong repo, chọn cách đơn giản nhất và ghi vào README.
+  - DoD: build được cả hai đầu ra; app mẫu Android chạy; test phần không phải giao diện.
+
+Sau C01 + T39 (Android) + I25 (iOS): ổn trên cả hai app thì làm tiếp C02. iOS vướng nặng thì user chọn lại: Flutter hoặc native.
+
+## Đợt 3: trang đổi quà
+
+- [ ] **C02: Danh sách và giỏ.** api.md §18.1, §18.2. Trạng thái tải / trống / lỗi / mất mạng; hết hàng, đã sở hữu; giá gốc và giá đã giảm; giỏ ghi rõ "chưa giữ chỗ"; kéo để làm mới; en / vi; sáng / tối; màu theo `themeId`.
+- [ ] **C03: Checkout.** api.md §18.3. `checkoutId` mới cho mỗi lần xác nhận, giữ nguyên khi gửi lại do lỗi mạng; đủ 5 lỗi; giá đổi thì hỏi lại; thành công thì hiện thẻ và gọi `onCreditChanged`.
+  - DoD: kịch bản "hai người tranh món cuối" với `HostApi` giả.
+
+## Đợt 3b: bộ sưu tập
+
+- [ ] **F01: Bộ sưu tập Flutter.** api.md §18.4. `flutter/collection`, cùng hợp đồng `HostApi` qua platform channel. Lưới thẻ, lật thẻ, hiệu ứng. Ghi lại dung lượng tăng thêm và thời gian mở lần đầu để so với CMP.
