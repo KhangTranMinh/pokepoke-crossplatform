@@ -51,3 +51,102 @@ Thư viện kéo theo `coil-network-okhttp` (OkHttp của app, bản mới hơn,
 3. Cài đặt `IosHostApi` và `HostCallbacks` ([host-api.md](docs/host-api.md)), mở `RewardsViewControllerKt.RewardsViewController(hostApi:config:callbacks:)` bằng `fullScreenCover` (bọc `UIViewControllerRepresentable`).
 
 Mới có slice `arm64` cho simulator, chưa chạy được trên máy thật.
+
+## Flutter (`flutter/collection/`)
+
+Bộ sưu tập thẻ (api.md §18.4), một Flutter module để nhúng. Hợp đồng và kênh: [host-api.md](docs/host-api.md), mục "Trang Flutter".
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `lib/`, `test/` | Trang (Dart) |
+| `host/` | Lớp bọc Kotlin (`CollectionPage`), là một Flutter plugin chỉ có Android |
+| `native/ios/` | Lớp bọc Swift, `Package.swift` của thứ app iOS nhận, `build.sh`, test |
+
+Flutter **3.50.4** stable, JDK 21. Không có package ngoài SDK (chỉ `flutter_lints` cho phân tích); `pubspec.lock` được commit. `.android/`, `.ios/`, `build/` là file sinh ra, không commit.
+
+```sh
+cd flutter/collection
+export JAVA_HOME=$(/usr/libexec/java_home -v 21) ANDROID_HOME=$HOME/Library/Android/sdk
+flutter pub get                       # sinh .android/, .ios/
+flutter analyze
+flutter test
+(cd native/ios/tests && swift test)   # kênh phía Swift, chạy trên Mac
+(cd .android && ./gradlew :collection_host:testDebugUnitTest)   # kênh phía Kotlin
+flutter build aar --no-debug --no-profile --build-number 0.1.0   # Android: build/host/outputs/repo
+native/ios/build.sh                   # iOS: build/ios-package/PokePokeCollection (FLUTTER=<đường dẫn> nếu flutter không ở PATH)
+```
+
+Đổi version: `pubspec.yaml`, `host/pubspec.yaml`, `host/android/build.gradle.kts`, `--build-number` ở trên. Tag `flutter-vX.Y.Z` do user tạo.
+
+### App Android lấy thư viện
+
+1. Build AAR như trên. Từ `build/host/outputs/repo/com/khangtm/pokepoke/` chép `.aar`, `.module`, `.pom` của `collection/flutter_release/0.1.0/` và `collection_host/collection_host_release/0.1.0/` vào đúng đường dẫn đó dưới `pokepoke-android/libs-repo/` (commit, như thư viện CMP).
+2. `settings.gradle.kts`: bộ lọc của `libs-repo` thành `includeGroupByRegex("com\\.khangtm\\.pokepoke(\\..+)?")`; thêm repo engine của Flutter:
+   `maven { url = uri("https://storage.googleapis.com/download.flutter.io"); content { includeGroup("io.flutter") } }`.
+3. `implementation("com.khangtm.pokepoke.collection:flutter_release:0.1.0")` (dùng cho cả build debug của app).
+4. AAR có ba ABI; APK universal phình theo cả ba. Giới hạn `ndk.abiFilters` hoặc chia APK theo ABI.
+5. Nhúng:
+
+```kotlin
+// import androidx.compose.runtime.retain.{retain, RetainObserver}
+// retain: giữ qua xoay máy, hủy khi rời hẳn màn.
+class Holder(val page: CollectionPage) : RetainObserver {
+    override fun onRetired() = page.close()
+    override fun onUnused() = page.close()
+    override fun onRetained() = Unit
+    override fun onEnteredComposition() = Unit
+    override fun onExitedComposition() = Unit
+}
+
+val context = LocalContext.current.applicationContext
+val page = retain { Holder(CollectionPage(context, hostApi, config, callbacks)) }.page
+SideEffect { page.config = config; page.callbacks = callbacks }
+val canGoBack by page.canGoBack.collectAsState()
+BackHandler(enabled = canGoBack) { page.back() }
+AndroidView(factory = page::createView, modifier = Modifier.fillMaxSize())
+```
+
+`CollectionHostApi` chỉ cho `GET v1/me/rewards`; mất mạng ném `CollectionNetworkException`. `callbacks.onClose()` → đóng màn.
+
+### App iOS lấy thư viện
+
+1. `native/ios/build.sh`, chép cả thư mục `build/ios-package/PokePokeCollection/` vào `pokepoke-ios/Packages/` và commit (khoảng 90 MB, không file nào quá 50 MB).
+2. `PokePokeKit/Package.swift`: `.package(path: "../PokePokeCollection")`, thêm target cầu nối phụ thuộc product `PokePokeCollection`.
+3. Cài đặt `CollectionHostApi` trên `HTTPClient` (chỉ `GET v1/me/rewards`, mất mạng ném `CollectionNetworkError`), mở trong `fullScreenCover`:
+
+```swift
+CollectionPage(hostApi: api, config: config, onClose: { dismiss() }, onScreenViewed: { log($0) })
+    .ignoresSafeArea()   // trang tự chừa safe area
+```
+
+Simulator chạy bản **debug (JIT)** của Flutter (Flutter không AOT cho simulator), máy thật chạy bản release; mới có slice `arm64` cho simulator. Không cần CocoaPods, không cần sửa `Info.plist`.
+
+### So với CMP (đo ở F01, 2026-12-25, Flutter 3.50.4, thư viện CMP 0.3.0)
+
+Dung lượng tăng thêm so với app mẫu không có trang nào (MB = 10⁶ byte):
+
+| | CMP | Flutter |
+|---|---|---|
+| Android APK release (R8), chỉ arm64 | +0,80 | +14,74 |
+| Android tải về (`apkanalyzer apk download-size`) | +0,41 | +6,85 |
+| Android APK đủ ba ABI | +0,80 | +42,13 |
+| iOS app release cho máy thật (chưa ký) | +34,02 | +13,75 |
+| iOS nén zip | +10,91 | +5,96 |
+
+- Android: app nền đã có Compose, Coil + OkHttp, coroutines như app chính, nên CMP gần như chỉ thêm code của trang. Flutter thêm engine (`libflutter.so` 11,3 MB) và `libapp.so` 3,0 MB.
+- iOS: app nền là SwiftUI trống. CMP kèm cả runtime Compose và Skia; lúc archive Xcode strip được, binary còn khoảng 26,8 MB thay vì 34,0 MB.
+
+Thời gian mở lần đầu trong tiến trình mới, trung vị, tính từ lúc app mở trang:
+
+| | CMP | Flutter |
+|---|---|---|
+| Android: trang gọi `send` | 18 ms | 61 ms (tạo engine 39 ms, trên main thread) |
+| Android: khung hình đầu | 48 ms (35–57) | 71 ms (53–92) |
+| Android: khung hình đầu, lần mở ngay sau khi cài | 41 ms | 151 ms |
+| iOS **simulator**: trang gọi `send` | 54 ms (release) | 155 ms (**debug JIT**) |
+| iOS simulator: khung hình đầu | không đo | 265 ms (debug JIT) |
+
+Cách đo: app mẫu nhỏ (không commit) với `HostApi` giả trả 6 thẻ ngay. Android: giả lập Pixel 6a, API 37, arm64 trên Mac, build release, `compile -m speed-profile`, `force-stop` trước mỗi lần, 10 lần; khung hình đầu lấy từ `onFlutterUiDisplayed` (Flutter) và callback khung thứ hai của Compose (CMP), hai mốc không giống hệt nhau. iOS: simulator iPhone 17, 6 lần; hai số **không so được** vì Flutter chỉ chạy debug trên simulator. Chưa đo trên máy thật.
+
+Công nối: Android dùng CMP là gọi thẳng một composable; Flutter cần kênh (124 dòng Dart) và lớp bọc (khoảng 240 dòng Kotlin, 270 dòng Swift), app chính viết khoảng 15 dòng. Ở iOS, `async` của Swift hủy được sẵn, không cần cầu nối callback như `IosHostApi`.
+

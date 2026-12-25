@@ -32,3 +32,15 @@
 | 2026-12-25 | C03 | Giỏ tải lại làm món / giá đổi trong lúc đang hỏi xác nhận thì đóng bước xác nhận, báo giỏ đã đổi | Chỉ gửi giá user đang thấy |
 | 2026-12-25 | C03 | Tổng ở bước xác nhận là tổng giá các món gửi đi. Thành công: bỏ giỏ đang hiện rồi tải lại, số dư lấy từ response | Đúng bằng số server sẽ trừ |
 | 2026-12-25 | C03 | Thư viện 0.3.0, API public không đổi, không thêm dependency | Như C02 |
+| 2026-12-25 | F01 | Flutter 3.50.4 stable. Trang là module `flutter/collection`, tên package `pokepoke_collection` (`collection` trùng package của Dart); không package ngoài SDK, không Material / Cupertino, hình nút tự vẽ | Ít dependency, giao diện trung tính; `package:flutter/cupertino.dart` đã deprecated |
+| 2026-12-25 | F01 | Kênh viết tay `…/collection/v1` (`MethodChannel`), không Pigeon | Sáu method; Pigeon thêm code sinh và không giúp phần hủy request |
+| 2026-12-25 | F01 | Android: lớp bọc `CollectionPage` nằm trong plugin `host/`. iOS: lớp bọc là Swift package thường (`native/ios`) kèm hai XCFramework, không qua plugin | `flutter build aar` đóng gói được plugin; phía iOS plugin đòi CocoaPods / `build swift-package` (lỗi khi không có CocoaPods) trong khi trang không cần đăng ký plugin |
+| 2026-12-25 | F01 | XCFramework: slice máy thật lấy bản release, slice simulator lấy bản debug (JIT), chỉ `arm64`, bỏ dSYMs | Flutter không AOT được cho simulator; gọn như `PokePokeRewards` và commit được vào repo app. Tạo lại XCFramework nên mất chữ ký của Google trên `Flutter.xcframework` |
+| 2026-12-25 | F01 | iOS `CollectionHostApi.send` là `async throws`; đóng trang thì hủy `Task` | Swift 6 hủy được sẵn, không cần cầu nối callback như CMP; không có bản Objective-C |
+| 2026-12-25 | F01 | Mỗi lần mở trang một `FlutterEngine`, hủy khi đóng; không khởi động sẵn | Đóng trang là hết request và state; mở lạnh đã đủ nhanh, không tốn RAM khi không dùng |
+| 2026-12-25 | F01 | Chỉ `onClose` và `onScreenViewed("collection")`; `startPath` luôn mở bộ sưu tập | Trang không tiêu credit |
+| 2026-12-25 | F01 | Xem lớn là lớp phủ, không Navigator; back Android do app chính chặn theo `canGoBack` | App chính đang quản điều hướng |
+| 2026-12-25 | F01 | Có thêm nút tải lại cạnh tiêu đề; kéo để làm mới tự viết, nảy như nhau trên hai nền tảng | Trình đọc màn hình không kéo được |
+| 2026-12-25 | F01 | Chữ và ngày (`Jan 10, 2027` / `10 thg 1, 2027`) viết trong code, không `intl` | Ngôn ngữ do app chính quyết định, ít chữ |
+| 2026-12-25 | F01 | Tiêu đề chỉ phóng chữ tới 1,4 lần | Vốn đã 28pt, phóng hết cỡ chiếm mất chỗ của thẻ |
+| 2026-12-25 | F01 | Đo so với CMP (cách đo: README). APK arm64 +14,74 MB (CMP +0,80), tải về +6,85 (+0,41); iOS app +13,75 MB (CMP +34,02). Android mở lần đầu tới khung hình đầu 71 ms (CMP 48 ms) trên giả lập; iOS chỉ đo trên simulator, Flutter chạy debug nên không so được | Yêu cầu của F01 |

@@ -1,0 +1,19 @@
+name: collection_host
+description: "Android wrapper of the HostApi channel (iOS: ../native/ios)."
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.4
+  flutter: ">=3.50.4"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.khangtm.pokepoke.collection_host
+        pluginClass: CollectionHostPlugin

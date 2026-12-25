@@ -1,0 +1,28 @@
+name: pokepoke_collection
+description: "PokePoke card collection, embedded in the Android and iOS apps (docs/host-api.md)."
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.4
+  flutter: ">=3.50.4"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Lớp bọc Kotlin của HostApi. Bản Swift ở native/ios (package riêng, không qua plugin).
+  collection_host:
+    path: host
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: false
+
+  module:
+    androidX: true
+    androidPackage: com.khangtm.pokepoke.collection
+    iosBundleIdentifier: com.khangtm.pokepoke.collection

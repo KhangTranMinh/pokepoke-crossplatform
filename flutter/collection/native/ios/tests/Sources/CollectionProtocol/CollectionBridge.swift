@@ -1,0 +1,1 @@
+../../../Sources/PokePokeCollection/CollectionBridge.swift

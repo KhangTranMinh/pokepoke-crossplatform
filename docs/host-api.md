@@ -66,3 +66,69 @@ fun RewardsViewController(hostApi: IosHostApi, config: HostConfig, callbacks: Ho
 ```
 
 Android: `@Composable fun RewardsPage(hostApi: HostApi, config: HostConfig, callbacks: HostCallbacks, modifier: Modifier)`.
+
+## Trang Flutter: bộ sưu tập (từ 0.1.0)
+
+`flutter/collection`, api.md §18.4. Cùng ý với `HostApi` ở trên: app chính lo token, header, `401`, `426`, `403 feature_disabled`; trang không giữ token, không gọi API, chỉ tải ảnh theo URL. Đường dẫn duy nhất trang gọi: `GET v1/me/rewards`.
+
+### Khác trang CMP
+
+- `HostConfig`: `language`, `darkTheme`, `themeId`, `startPath` (`collection`; giá trị khác cũng mở bộ sưu tập).
+- `HostCallbacks` chỉ có `onClose()` và `onScreenViewed("collection")` (một lần cho mỗi trang được mở). Không có nạp credit, không đổi credit.
+- App chính không cài đặt kênh: thư viện có sẵn lớp bọc Kotlin / Swift (`flutter/collection/host`).
+
+### Android
+
+```kotlin
+interface CollectionHostApi { suspend fun send(method: String, path: String, body: String?): CollectionHostResponse }   // mất mạng: ném CollectionNetworkException
+data class CollectionHostResponse(val status: Int, val body: String?)
+data class CollectionConfig(val language: String, val darkTheme: Boolean, val themeId: String?, val startPath: String = "collection")
+interface CollectionCallbacks { fun onClose(); fun onScreenViewed(screen: String) }
+
+class CollectionPage(context, hostApi, config, callbacks) {
+    fun createView(context: Context): View       // context của Activity
+    val canGoBack: StateFlow<Boolean>            // đang xem một thẻ
+    fun back()                                   // đóng thẻ đang xem
+    var config: CollectionConfig                 // đổi ngôn ngữ / màu khi đang mở
+    var callbacks: CollectionCallbacks           // gán lại nếu callback giữ Activity
+    fun close()                                  // hủy request, hủy engine; gọi đúng một lần khi bỏ trang
+}
+```
+
+- Giữ `CollectionPage` qua xoay máy (`retain`), tạo và gọi trên main thread. View cho trọn màn hình, không thêm padding inset (trang tự chừa).
+- Back hệ thống: chỉ chặn khi `canGoBack`; còn lại app chính đóng trang.
+
+### iOS
+
+```swift
+public protocol CollectionHostApi: Sendable {
+    func send(method: String, path: String, body: String?) async throws -> CollectionHostResponse   // mất mạng: ném CollectionNetworkError
+}
+CollectionPage(hostApi:config:onClose:onScreenViewed:)          // SwiftUI
+CollectionViewController(hostApi:config:onClose:onScreenViewed:) // UIKit: update(config:), close()
+```
+
+- Đóng trang thì thư viện hủy các `Task` đang chạy `send`; app chính phải để việc hủy lan tới request (`HTTPClient` / `URLSession` async đã làm vậy).
+
+### Kênh (nội bộ thư viện, phiên bản 1)
+
+`MethodChannel` tên `com.khangtm.pokepoke/collection/v1`, `StandardMethodCodec`. Đổi không tương thích thì đổi `v1` trong tên; lớp bọc và trang luôn phát hành cùng nhau.
+
+| Chiều | Method | Tham số | Trả về |
+|---|---|---|---|
+| Trang → app | `ready` | – | `{language, darkTheme, themeId, startPath}` |
+| Trang → app | `send` | `{method, path, body}` | `{status, body}`; lỗi `network` = mất mạng, `failure` = lỗi khác |
+| Trang → app | `close` | – | – |
+| Trang → app | `screenViewed` | `{screen}` | – |
+| Trang → app | `canGoBack` | `{value}` | – |
+| App → trang | `back` | – | – |
+| App → trang | `config` | như kết quả của `ready` | – |
+
+Thiếu hoặc sai kiểu: trang dùng mặc định cho cấu hình, coi response của `send` là lỗi chung; lớp bọc trả `failure` cho `send` thiếu tham số.
+
+### Trang làm gì
+
+- Lưới thẻ đã đổi theo thứ tự server trả (mới nhất trước); số cột theo bề rộng và cỡ chữ. Quà đã tắt vẫn hiện. Chạm thẻ → xem lớn (tên, độ hiếm, ngày đổi), lật xem mặt sau; thẻ hiếm có một vệt sáng khi mở. Bật giảm chuyển động thì không lật xoay, không vệt sáng.
+- Tải khi mở, khi app quay lại foreground, khi kéo xuống hoặc bấm tải lại. Mất mạng / lỗi: chưa có gì thì cả màn hình kèm nút thử lại, đã có thì giữ danh sách và hiện một dòng báo.
+- `401`, `426`, `403 feature_disabled`: không hiện lỗi, chờ app chính đóng trang.
+- Field lạ bỏ qua, độ hiếm lạ coi là thường, món thiếu `reward.id` bị bỏ.
