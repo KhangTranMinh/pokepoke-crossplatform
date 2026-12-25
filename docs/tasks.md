@@ -21,7 +21,7 @@ Sau C01 + T39 (Android) + I25 (iOS): ổn trên cả hai app thì làm tiếp C0
 
 ## Đợt 3b: bộ sưu tập
 
-- [ ] **F01: Bộ sưu tập Flutter.** api.md §18.4. `flutter/collection`, cùng hợp đồng `HostApi` qua platform channel. Lưới thẻ, lật thẻ, hiệu ứng. Ghi lại dung lượng tăng thêm và thời gian mở lần đầu để so với CMP.
+- [x] **F01: Bộ sưu tập Flutter.** api.md §18.4. `flutter/collection`, cùng hợp đồng `HostApi` qua platform channel. Lưới thẻ, lật thẻ, hiệu ứng. Ghi lại dung lượng tăng thêm và thời gian mở lần đầu để so với CMP.
 
 ## Sau đợt 3b: làm lại giao diện
 
