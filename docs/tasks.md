@@ -6,8 +6,8 @@
 
 ## Đợt 0: thử tích hợp (xong trước đợt 3, không chặn đợt 1 và 2)
 
-- [ ] **C00 (user):** folder, git và repo GitHub đã có (2026-12-25). Còn lại: `configs/credentials/.env` như các repo khác.
-- [ ] **C01: Khung Compose Multiplatform.** `cmp/rewards`: thư viện Android `com.khangtm.pokepoke.rewards` + XCFramework `PokePokeRewards` cho iOS simulator. Màn thử: hiện ngôn ngữ, sáng / tối; nút gọi `send("GET", "v1/features", null)` rồi hiện mã trạng thái; nút đóng; danh sách 200 dòng có ảnh để thử cuộn. App mẫu chạy với `HostApi` giả.
+- [x] **C00 (user):** folder, git và repo GitHub đã có (2026-12-25). Còn lại: `configs/credentials/.env` như các repo khác.
+- [x] **C01: Khung Compose Multiplatform.** `cmp/rewards`: thư viện Android `com.khangtm.pokepoke.rewards` + XCFramework `PokePokeRewards` cho iOS simulator. Màn thử: hiện ngôn ngữ, sáng / tối; nút gọi `send("GET", "v1/features", null)` rồi hiện mã trạng thái; nút đóng; danh sách 200 dòng có ảnh để thử cuộn. App mẫu chạy với `HostApi` giả.
   - Version Kotlin / Compose phải hợp với app Android (Kotlin 2.4.21, Compose BOM 2026.11.01 lúc viết). Cách app lấy thư viện: `mavenLocal` hoặc file trong repo, chọn cách đơn giản nhất và ghi vào README.
   - DoD: build được cả hai đầu ra; app mẫu Android chạy; test phần không phải giao diện.
 
