@@ -12,7 +12,7 @@
 
 | Nơi | Hiện tại (2026-12-25) |
 |---|---|
-| Ruleset | Chưa có. Quy tắc PR ở trên do agent tự giữ, GitHub chưa chặn |
-| Cách merge | GitHub cho cả 3 kiểu; dùng **Create a merge commit** như các repo khác |
+| Ruleset `protect-main` (id `30478188`), áp dụng cho `main` và `release/**` | Bắt buộc PR (0 approval); cấm push thẳng, force push, xoá; không có bypass. Chưa bắt buộc check vì chưa có CI; có CI thì thêm |
+| Cách merge | Chỉ **Create a merge commit**; tự xoá branch của PR sau khi merge |
 | Workflow / CI | Chưa có. Kiểm ở máy, ghi kết quả vào body PR |
 | Phát hành | Tag `cmp-vX.Y.Z`, `flutter-vX.Y.Z` do user tạo |
