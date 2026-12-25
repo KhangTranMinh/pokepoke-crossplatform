@@ -18,22 +18,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.khangtm.pokepoke.rewards.HostApi
 import com.khangtm.pokepoke.rewards.HostCallbacks
 import com.khangtm.pokepoke.rewards.HostConfig
-import com.khangtm.pokepoke.rewards.HostNetworkException
-import com.khangtm.pokepoke.rewards.HostResponse
 import com.khangtm.pokepoke.rewards.RewardsPage
-import kotlinx.coroutines.delay
 
-/** Giả lập app chính: trả lời sau 1 giây, không gọi mạng. */
-private class FakeHostApi(private val offline: () -> Boolean) : HostApi {
-    override suspend fun send(method: String, path: String, body: String?): HostResponse {
-        delay(1_000)
-        if (offline()) throw HostNetworkException()
-        return if (path == "v1/features") HostResponse(200, "{}") else HostResponse(404, null)
-    }
-}
+private val THEMES = listOf(null, "fire", "water", "grass", "electric", "psychic", "dragon")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,8 +32,12 @@ class MainActivity : ComponentActivity() {
             var open by rememberSaveable { mutableStateOf(false) }
             var vietnamese by rememberSaveable { mutableStateOf(false) }
             var dark by rememberSaveable { mutableStateOf(false) }
-            var offline by rememberSaveable { mutableStateOf(false) }
-            val hostApi = remember { FakeHostApi { offline } }
+            var mode by rememberSaveable { mutableStateOf(FakeHostApi.mode) }
+            var discount by rememberSaveable { mutableStateOf(0) }
+            var theme by rememberSaveable { mutableStateOf(0) }
+            var startCart by rememberSaveable { mutableStateOf(false) }
+            FakeHostApi.mode = mode
+            FakeHostApi.discountPercent = discount
             val callbacks = remember {
                 object : HostCallbacks {
                     override fun onClose() {
@@ -60,8 +53,13 @@ class MainActivity : ComponentActivity() {
             if (open) {
                 BackHandler { open = false }
                 RewardsPage(
-                    hostApi = hostApi,
-                    config = HostConfig(if (vietnamese) "vi" else "en", dark, themeId = null, startPath = "rewards"),
+                    hostApi = FakeHostApi,
+                    config = HostConfig(
+                        language = if (vietnamese) "vi" else "en",
+                        darkTheme = dark,
+                        themeId = THEMES[theme],
+                        startPath = if (startCart) "rewards/cart" else "rewards",
+                    ),
                     callbacks = callbacks,
                 )
             } else {
@@ -70,7 +68,12 @@ class MainActivity : ComponentActivity() {
                         Column(Modifier.safeDrawingPadding()) {
                             Button(onClick = { vietnamese = !vietnamese }) { Text("Language: ${if (vietnamese) "vi" else "en"}") }
                             Button(onClick = { dark = !dark }) { Text("Dark: $dark") }
-                            Button(onClick = { offline = !offline }) { Text("Offline: $offline") }
+                            Button(onClick = { mode = FakeMode.entries[(mode.ordinal + 1) % FakeMode.entries.size] }) {
+                                Text("Backend: $mode")
+                            }
+                            Button(onClick = { discount = (discount + 5) % 15 }) { Text("Discount: $discount%") }
+                            Button(onClick = { theme = (theme + 1) % THEMES.size }) { Text("Theme: ${THEMES[theme]}") }
+                            Button(onClick = { startCart = !startCart }) { Text("Start in cart: $startCart") }
                             Button(onClick = { open = true }) { Text("Open rewards") }
                         }
                     }
