@@ -5,3 +5,14 @@
 - Mỗi lần một task trong [docs/tasks.md](docs/tasks.md): branch `task/Cxx-<slug>` (hoặc `task/Fxx-<slug>`) từ `main` mới nhất, đúng 1 commit, một PR. **Chỉ user merge.** Sau commit khởi tạo, không push thẳng `main`.
 - Hợp đồng với app chính: [docs/host-api.md](docs/host-api.md). Đổi hợp đồng trước, code sau.
 - Chỗ chưa rõ: chọn phương án đơn giản nhất, ghi `docs/decisions.md`.
+
+## GitHub
+
+Đủ ở đây, không cần mở GitHub. Đổi cài đặt thì sửa mục này cùng lúc.
+
+| Nơi | Hiện tại (2026-12-25) |
+|---|---|
+| Ruleset | Chưa có. Quy tắc PR ở trên do agent tự giữ, GitHub chưa chặn |
+| Cách merge | GitHub cho cả 3 kiểu; dùng **Create a merge commit** như các repo khác |
+| Workflow / CI | Chưa có. Kiểm ở máy, ghi kết quả vào body PR |
+| Phát hành | Tag `cmp-vX.Y.Z`, `flutter-vX.Y.Z` do user tạo |
