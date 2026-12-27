@@ -6,6 +6,7 @@
 - Review commit ở local **trước khi** mở PR; sửa theo review vẫn trong commit đó. User merge các PR **theo đúng thứ tự**. **Chỉ user merge.** Sau commit khởi tạo, không push thẳng `main`.
 - Hợp đồng với app chính: [docs/host-api.md](docs/host-api.md). Đổi hợp đồng trước, code sau.
 - Chỗ chưa rõ: chọn phương án đơn giản nhất, ghi `docs/decisions.md`.
+- **Đang trong giai đoạn phát triển, chưa có người dùng:** không cần quan tâm tương thích bản cũ hay chuyển đổi dữ liệu. Đổi thẳng, không giữ tên cũ song song; app chính cập nhật thư viện cùng lúc. Bỏ quy tắc này khi phát hành prod lần đầu.
 
 ## GitHub
 
