@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.khangtm.pokepoke"
-version = "0.3.0"
+version = "0.4.0"
 
 kotlin {
     android {
@@ -53,6 +53,10 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.coil.network.okhttp)
             implementation(libs.androidx.activity.compose)
+        }
+        // Test giao diện chạy trên simulator; test trên máy thì không vẽ được.
+        iosTest.dependencies {
+            implementation(libs.compose.ui.test)
         }
         iosMain.dependencies {
             implementation(libs.coil.network.ktor3)

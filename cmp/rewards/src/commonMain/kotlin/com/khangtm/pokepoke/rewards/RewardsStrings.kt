@@ -14,14 +14,17 @@ internal class RewardsStrings private constructor(private val vietnamese: Boolea
     val updating = pick("Updating…", "Đang cập nhật…")
     val soldOut = pick("Sold out", "Hết hàng")
     val owned = pick("Owned", "Đã sở hữu")
-    val inCart = pick("In cart", "Trong giỏ")
     val unavailable = pick("Unavailable", "Không còn đổi được")
     val loading = pick("Loading…", "Đang tải…")
     val retry = pick("Try again", "Thử lại")
     val dismiss = pick("OK", "Đã hiểu")
-    val offline = pick("No network connection.", "Không có kết nối mạng.")
+    val offline = pick("You're offline", "Không có mạng")
     val failed = pick("Something went wrong.", "Đã có lỗi xảy ra.")
-    val emptyShop = pick("No rewards yet. Pull down to check again.", "Chưa có quà. Kéo xuống để xem lại.")
+    val offlineBody = pick("Check your connection and try again.", "Kiểm tra kết nối rồi thử lại.")
+    val failedTitle = pick("Couldn't load rewards", "Không tải được")
+    val failedBody = pick("Please try again in a moment.", "Thử lại sau giây lát.")
+    val emptyShopTitle = pick("No rewards yet", "Chưa có quà")
+    val emptyShopBody = pick("Pull down to check again.", "Kéo xuống để xem lại.")
     val emptyCart = pick("Your cart is empty.", "Giỏ quà đang trống.")
     val notReserved = pick(
         "Nothing is reserved. Items in your cart can still be redeemed by someone else.",
@@ -32,10 +35,12 @@ internal class RewardsStrings private constructor(private val vietnamese: Boolea
         "Món không đổi được không tính vào tổng.",
     )
     val total = pick("Total", "Tổng")
+    val balanceLabel = pick("Balance", "Số dư")
+    val leftAfter = pick("Left after redeeming", "Còn lại sau khi đổi")
+    val spentLabel = pick("Spent", "Đã dùng")
     val checkout = pick("Redeem", "Đổi quà")
     val confirmTitle = pick("Confirm order", "Xác nhận đổi quà")
     val confirmNote = pick("Credit is spent as soon as you confirm.", "Credit bị trừ ngay khi bạn xác nhận.")
-    val cancel = pick("Cancel", "Huỷ")
     val sendingTitle = pick("Redeeming…", "Đang đổi quà…")
     val sendingNote = pick("Please keep this page open.", "Bạn đừng đóng trang này.")
     val unknownTitle = pick("Result unknown", "Chưa rõ kết quả")
@@ -90,8 +95,6 @@ internal class RewardsStrings private constructor(private val vietnamese: Boolea
         return "$cause. " + pick("Nothing was charged.", "Bạn chưa bị trừ credit.") + next
     }
 
-    fun cart(count: Int) = pick("Cart ($count)", "Giỏ ($count)")
-
     fun openCart(count: Int) = pick("Open cart, $count items", "Mở giỏ quà, $count món")
 
     fun balance(credits: Int) = pick("Your balance: ${credits(credits)}", "Số dư: ${credits(credits)}")
@@ -104,12 +107,19 @@ internal class RewardsStrings private constructor(private val vietnamese: Boolea
         if (final == original) pick("Price ${credits(final)}", "Giá ${credits(final)}")
         else pick("Price ${credits(final)}, was ${credits(original)}", "Giá ${credits(final)}, giá gốc ${credits(original)}")
 
+    fun totalSpoken(final: Int, original: Int) =
+        if (final == original) pick("Total ${credits(final)}", "Tổng ${credits(final)}")
+        else pick("Total ${credits(final)}, was ${credits(original)}", "Tổng ${credits(final)}, giá gốc ${credits(original)}")
+
+    fun leftAfterSpoken(amount: Int) =
+        pick("Left after redeeming: ${credits(amount)}", "Còn lại sau khi đổi: ${credits(amount)}")
+
     fun left(stock: Int) = pick("$stock left", "Còn $stock")
 
     fun rarity(rarity: Rarity) = when (rarity) {
         Rarity.COMMON -> pick("Common", "Thường")
         Rarity.RARE -> pick("Rare", "Hiếm")
-        Rarity.ULTRA_RARE -> pick("Ultra rare", "Rất hiếm")
+        Rarity.ULTRA_RARE -> pick("Ultra rare", "Siêu hiếm")
     }
 
     fun addSpoken(name: String) = pick("Add $name to cart", "Thêm $name vào giỏ")

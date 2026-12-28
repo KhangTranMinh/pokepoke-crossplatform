@@ -25,4 +25,4 @@ Sau C01 + T39 (Android) + I25 (iOS): ổn trên cả hai app thì làm tiếp C0
 
 ## Sau đợt 3b: làm lại giao diện
 
-- [ ] **C10: Làm lại giao diện trang CMP.** Thiết kế trung tính giữa Android và iOS, không giống Material, không thua bản SwiftUI. Màu, hình, chữ, khoảng cách, nút đang gom ở `cmp/rewards/.../RewardsTheme.kt`; chạy lại ảnh chụp en / vi, sáng / tối, chữ to, màn hẹp.
+- [x] **C10: Làm lại giao diện trang CMP.** Thiết kế trung tính giữa Android và iOS, không giống Material, không thua bản SwiftUI. Theo bản mẫu user đã duyệt, ghi thành [design.md](design.md) (dùng chung với bộ sưu tập); chạy lại ảnh chụp en / vi, sáng / tối, chữ to, màn hẹp. Thư viện 0.4.0.
