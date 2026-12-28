@@ -7,20 +7,18 @@ import '../theme/space.dart';
 import '../theme/type.dart';
 import 'glyph_button.dart';
 
-/// Thanh trên. Android: mũi tên, tiêu đề căn đầu. iOS: ✕ khi nút đóng cả trang ([closes]), còn lại
-/// chevron; tiêu đề ở giữa.
+/// Thanh trên. Android: mũi tên, tiêu đề căn đầu. iOS: chevron, tiêu đề ở giữa. App chủ đẩy trang vào
+/// stack điều hướng nên không có nút ✕.
 class NavBar extends StatelessWidget {
   const NavBar({
     super.key,
     required this.title,
-    required this.closes,
     required this.backLabel,
     required this.onBack,
     this.trailing,
   });
 
   final String title;
-  final bool closes;
   final String backLabel;
   final VoidCallback onBack;
   final Widget? trailing;
@@ -29,7 +27,7 @@ class NavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ios = PageTheme.isIos(context);
     final back = GlyphButton(
-      glyph: !ios ? Glyph.arrow : (closes ? Glyph.close : Glyph.chevron),
+      glyph: ios ? Glyph.chevron : Glyph.arrow,
       label: backLabel,
       onTap: onBack,
     );

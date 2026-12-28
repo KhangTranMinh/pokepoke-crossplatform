@@ -33,7 +33,7 @@ internal fun ColumnScope.ShopScreen(
     list: LazyListState,
     bottomInset: Dp,
 ) {
-    NavBar(strings.shopTitle, closes = true, strings.close, actions.back, Modifier.pageWidth()) {
+    NavBar(strings.shopTitle, strings.back, actions.back, Modifier.pageWidth()) {
         GlyphButton(Glyph.CART, strings.openCart(state.cartCount), actions.openCart, badge = state.cartCount)
     }
     ScreenBanners(state, state.shop, strings, actions)

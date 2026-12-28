@@ -33,11 +33,10 @@ Cao 56, nút hình 48 × 48 ở đầu, tiêu đề cùng hàng, có thể thêm
 
 | | Android | iOS |
 |---|---|---|
-| Màn đầu | mũi tên | ✕ (trang mở toàn màn hình) |
-| Màn trong | mũi tên | chevron |
+| Nút đầu (mọi màn) | mũi tên | chevron |
 | Tiêu đề | căn đầu | ở giữa |
 
-Mở thẳng giỏ (`rewards/cart`) thì back vẫn về kho, nên giỏ là màn trong. Bước chưa rõ kết quả đóng cả trang: ✕ trên iOS. Đang gửi đơn: nút tắt và mờ đi.
+Không dùng ✕ trên iOS: app đẩy cả hai trang vào stack điều hướng (ẩn thanh của hệ thống), không mở bằng `fullScreenCover`, nên nút đầu luôn là quay lại như các màn khác của app. Lời đọc là "Back" / "Quay lại"; riêng bước chưa rõ kết quả vẫn là "Close" / "Đóng" vì nút rời trang chứ không về giỏ. Đang gửi đơn: nút tắt và mờ đi.
 
 ## Ô thẻ
 
@@ -57,7 +56,7 @@ Poké Ball vàng + số; giá gốc gạch ngang. Trình đọc màn hình đọ
 ## Nút và hình
 
 - Chính: nền `accent`. Phụ: viền `outline`, chữ `text`. Tắt: nền `inset`, chữ `muted`. Bo 12, cao tối thiểu 48. Nhấn thì mờ đi.
-- Hình vẽ tay trên lưới 24, nét 2,1, đầu tròn: mũi tên, chevron, ✕, giỏ, thùng rác, Poké Ball.
+- Hình vẽ tay trên lưới 24, nét 2,1, đầu tròn: mũi tên, chevron, giỏ, thùng rác, Poké Ball.
 
 ## Trạng thái
 

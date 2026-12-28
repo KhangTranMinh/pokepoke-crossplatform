@@ -12,7 +12,6 @@ internal enum class Glyph(
 ) {
     ARROW(listOf(floatArrayOf(20f, 12f, 5f, 12f), floatArrayOf(11f, 5f, 4f, 12f, 11f, 19f))),
     CHEVRON(listOf(floatArrayOf(15f, 4f, 7f, 12f, 15f, 20f))),
-    CLOSE(listOf(floatArrayOf(5f, 5f, 19f, 19f), floatArrayOf(19f, 5f, 5f, 19f))),
     CART(
         lines = listOf(floatArrayOf(2f, 4f, 5f, 4f, 7.6f, 15f, 18.2f, 15f, 20.5f, 7f, 6.2f, 7f)),
         dots = listOf(9f to 20f, 17f to 20f),

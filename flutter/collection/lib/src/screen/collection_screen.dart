@@ -47,8 +47,7 @@ class CollectionScreen extends StatelessWidget {
           children: [
             NavBar(
               title: strings.title,
-              closes: true,
-              backLabel: strings.close,
+              backLabel: strings.back,
               onBack: onClose,
               // Trình đọc màn hình không kéo để làm mới được.
               trailing: cards != null && MediaQuery.accessibleNavigationOf(context)

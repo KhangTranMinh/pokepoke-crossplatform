@@ -10,7 +10,7 @@ class Strings {
   final bool _vi;
 
   String get title => _vi ? 'Bộ sưu tập' : 'My collection';
-  String get close => _vi ? 'Đóng' : 'Close';
+  String get back => _vi ? 'Quay lại' : 'Back';
   String get reload => _vi ? 'Tải lại' : 'Reload';
   String get retry => _vi ? 'Thử lại' : 'Try again';
   String get loading => _vi ? 'Đang tải' : 'Loading';

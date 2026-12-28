@@ -1,7 +1,7 @@
 name: pokepoke_collection
 description: "PokePoke card collection, embedded in the Android and iOS apps (docs/host-api.md)."
 publish_to: none
-version: 0.2.0
+version: 0.2.1
 
 environment:
   sdk: ^3.14.4
