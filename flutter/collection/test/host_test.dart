@@ -54,6 +54,16 @@ void main() {
     }
   });
 
+  test('the badge is off unless the host sends true', () async {
+    for (final (value, expected) in <(Object?, bool)>[(true, true), (false, false), (null, false), ('true', false), (1, false)]) {
+      native = (_) => {'language': 'en', 'showBadge': value};
+      final config = await ChannelHost().ready(onConfig: (_) {}, onBack: () {});
+      expect(config.showBadge, expected, reason: '$value');
+    }
+    native = (_) => {'language': 'en'};
+    expect((await ChannelHost().ready(onConfig: (_) {}, onBack: () {})).showBadge, isFalse);
+  });
+
   test('send passes the request and returns status and body', () async {
     native = (_) => {'status': 404, 'body': null};
     final response = await ChannelHost().send('GET', 'v1/me/rewards', null);

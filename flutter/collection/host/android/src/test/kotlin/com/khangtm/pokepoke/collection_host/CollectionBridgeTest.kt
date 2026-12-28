@@ -66,7 +66,7 @@ class CollectionBridgeTest {
     @Test
     fun `ready answers with the config`() {
         assertEquals(
-            mapOf("language" to "vi", "darkTheme" to true, "themeId" to "fire", "startPath" to "collection"),
+            mapOf("language" to "vi", "darkTheme" to true, "themeId" to "fire", "startPath" to "collection", "showBadge" to false),
             call("ready").value,
         )
     }

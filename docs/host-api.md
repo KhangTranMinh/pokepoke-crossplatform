@@ -12,7 +12,7 @@ interface HostApi {
 data class HostResponse(val status: Int, val body: String?)
 class HostNetworkException : Exception()
 
-data class HostConfig(val language: String /* "en" | "vi" */, val darkTheme: Boolean, val themeId: String? /* api.md §20 */, val startPath: String /* "rewards" | "rewards/cart" */)
+data class HostConfig(val language: String /* "en" | "vi" */, val darkTheme: Boolean, val themeId: String? /* api.md §20 */, val startPath: String /* "rewards" | "rewards/cart" */, val showBadge: Boolean = false)
 
 interface HostCallbacks {
     fun onClose()
@@ -25,6 +25,12 @@ interface HostCallbacks {
 - App chính lo token, refresh, header, `426`, `403 feature_disabled`, mất phiên (đóng trang, mở đăng nhập). Trang không giữ token, không tự gọi API; ảnh thì tự tải theo URL.
 - App chính chỉ cho `send` gọi đúng các đường dẫn §18, `v1/me/credit` và `v1/features`; khác → `send` ném lỗi: Android ném `IllegalArgumentException`; iOS gọi `failure(...)`, phía Kotlin thành `IllegalStateException`. Trang coi mọi lỗi khác `HostNetworkException` là lỗi chung.
 - Đóng trang thì hủy request đang chạy.
+
+## Nhãn công nghệ (CMP từ 0.5.0, Flutter từ 0.3.0)
+
+- `showBadge` (`HostConfig`, `CollectionConfig`): trang vẽ nhãn nhỏ cho người test biết trang viết bằng gì: `CMP <version thư viện>` hoặc `Flutter <version thư viện>`. Mặc định `false`; trang **không** tự đoán môi trường, app chính quyết (dev / qa / stg bật, **prod tắt**).
+- Nhãn không bấm được, trình đọc màn hình không thấy, không đổi bố cục; chỗ vẽ: [design.md](design.md).
+- App iOS dùng CMP: Kotlin không xuất giá trị mặc định sang Swift, nên `HostConfig(...)` phải truyền `showBadge`.
 
 ## Trang làm gì (từ 0.3.0)
 
@@ -74,7 +80,7 @@ Android: `@Composable fun RewardsPage(hostApi: HostApi, config: HostConfig, call
 
 ### Khác trang CMP
 
-- `HostConfig`: `language`, `darkTheme`, `themeId`, `startPath` (`collection`; giá trị khác cũng mở bộ sưu tập).
+- `HostConfig`: `language`, `darkTheme`, `themeId`, `startPath` (`collection`; giá trị khác cũng mở bộ sưu tập), `showBadge`.
 - `HostCallbacks` chỉ có `onClose()` và `onScreenViewed("collection")` (một lần cho mỗi trang được mở). Không có nạp credit, không đổi credit.
 - App chính không cài đặt kênh: thư viện có sẵn lớp bọc Kotlin / Swift (`flutter/collection/host`).
 
@@ -83,7 +89,7 @@ Android: `@Composable fun RewardsPage(hostApi: HostApi, config: HostConfig, call
 ```kotlin
 interface CollectionHostApi { suspend fun send(method: String, path: String, body: String?): CollectionHostResponse }   // mất mạng: ném CollectionNetworkException
 data class CollectionHostResponse(val status: Int, val body: String?)
-data class CollectionConfig(val language: String, val darkTheme: Boolean, val themeId: String?, val startPath: String = "collection")
+data class CollectionConfig(val language: String, val darkTheme: Boolean, val themeId: String?, val startPath: String = "collection", val showBadge: Boolean = false)
 interface CollectionCallbacks { fun onClose(); fun onScreenViewed(screen: String) }
 
 class CollectionPage(context, hostApi, config, callbacks) {
@@ -105,6 +111,7 @@ class CollectionPage(context, hostApi, config, callbacks) {
 public protocol CollectionHostApi: Sendable {
     func send(method: String, path: String, body: String?) async throws -> CollectionHostResponse   // mất mạng: ném CollectionNetworkError
 }
+CollectionConfig(language:darkTheme:themeId:startPath:showBadge:)  // startPath, showBadge có mặc định
 CollectionPage(hostApi:config:onClose:onScreenViewed:)          // SwiftUI
 CollectionViewController(hostApi:config:onClose:onScreenViewed:) // UIKit: update(config:), close()
 ```
@@ -117,7 +124,7 @@ CollectionViewController(hostApi:config:onClose:onScreenViewed:) // UIKit: updat
 
 | Chiều | Method | Tham số | Trả về |
 |---|---|---|---|
-| Trang → app | `ready` | – | `{language, darkTheme, themeId, startPath}` |
+| Trang → app | `ready` | – | `{language, darkTheme, themeId, startPath, showBadge}` |
 | Trang → app | `send` | `{method, path, body}` | `{status, body}`; lỗi `network` = mất mạng, `failure` = lỗi khác |
 | Trang → app | `close` | – | – |
 | Trang → app | `screenViewed` | `{screen}` | – |

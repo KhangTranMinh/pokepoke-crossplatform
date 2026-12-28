@@ -21,6 +21,7 @@ class HostConfig {
     this.darkTheme = false,
     this.themeId,
     this.startPath = 'collection',
+    this.showBadge = false,
   });
 
   /// Sai kiểu hay thiếu thì lấy mặc định.
@@ -34,6 +35,7 @@ class HostConfig {
       darkTheme: map['darkTheme'] == true,
       themeId: themeId is String ? themeId : null,
       startPath: startPath is String ? startPath : 'collection',
+      showBadge: map['showBadge'] == true,
     );
   }
 
@@ -41,6 +43,9 @@ class HostConfig {
   final bool darkTheme;
   final String? themeId;
   final String startPath;
+
+  /// Vẽ nhãn công nghệ cho người test; app chính tắt ở prod.
+  final bool showBadge;
 }
 
 /// Những gì trang cần ở app chính.

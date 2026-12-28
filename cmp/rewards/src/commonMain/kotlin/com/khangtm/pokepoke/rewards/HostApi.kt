@@ -19,6 +19,8 @@ data class HostConfig(
     val themeId: String?,
     /** "rewards" | "rewards/cart" */
     val startPath: String,
+    /** Vẽ nhãn công nghệ cho người test; app chính tắt ở prod. */
+    val showBadge: Boolean = false,
 )
 
 interface HostCallbacks {

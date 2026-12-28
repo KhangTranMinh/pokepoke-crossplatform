@@ -67,3 +67,12 @@ Poké Ball vàng + số; giá gốc gạch ngang. Trình đọc màn hình đọ
 ## Xem thẻ (bộ sưu tập)
 
 Nền theo theme, thanh trên có tên thẻ, thẻ lớn tỉ lệ 600 × 825 (nền `inset`, bo 20), nhãn độ hiếm, ngày đổi, nút phụ "Lật thẻ" ở đáy (chữ to thì cuộn). Lật, vệt sáng và giảm chuyển động như F01. Trên lưới: số thẻ ở trên, kéo để làm mới; chỉ khi trình đọc màn hình bật mới có nút tải lại ở cuối thanh trên.
+
+## Nhãn công nghệ
+
+Chỉ khi app chính bật `showBadge` (không bao giờ ở prod). Giống hệt ở hai trang: viên thuốc cao 16, lề ngang 6, chữ 10 semibold không theo cỡ chữ của máy, màu `text` 50% trên `surface` 50%, không dịch: `CMP <version>` / `Flutter <version>`. Không bấm được, trình đọc màn hình không thấy, không đổi bố cục, vẽ một lần ở gốc trang trên mọi màn.
+
+| Đáy màn hình | Chỗ nằm (phía đầu dòng) |
+|---|---|
+| Dải inset trống (vạch Home, thanh cử chỉ), cao từ 16 | giữa dải theo chiều dọc, cách mép 32 |
+| Thanh nút Android, hoặc không có inset | ngay trên vùng hệ thống, cách mép 4; trang CMP có thanh dưới dán đáy thì ngay trên thanh đó |

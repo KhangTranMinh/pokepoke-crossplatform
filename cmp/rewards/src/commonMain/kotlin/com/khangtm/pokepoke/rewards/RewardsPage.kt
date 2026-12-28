@@ -50,7 +50,7 @@ fun RewardsPage(
     PlatformBackHandler(enabled = state.screen != Screen.SHOP) { if (!store.back()) store.close() }
 
     RewardsTheme(config.darkTheme, config.themeId) {
-        RewardsContent(state, strings, store.actions(), modifier)
+        RewardsContent(state, strings, store.actions(), modifier, config.showBadge)
     }
 }
 

@@ -1,15 +1,18 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokepoke_collection/src/component/card_back.dart';
 import 'package:pokepoke_collection/src/component/glyph_button.dart';
+import 'package:pokepoke_collection/src/component/poke_button.dart';
 import 'package:pokepoke_collection/src/component/spinner.dart';
 import 'package:pokepoke_collection/src/component/tile_columns.dart';
 import 'package:pokepoke_collection/src/host.dart';
 import 'package:pokepoke_collection/src/icon/glyph.dart';
 import 'package:pokepoke_collection/src/page.dart';
 import 'package:pokepoke_collection/src/screen/card_screen.dart';
+import 'package:pokepoke_collection/src/version.dart';
 
 import 'fakes.dart';
 
@@ -222,6 +225,110 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     }
+  });
+
+  testWidgets('the badge is hidden unless the host asks, and follows a config update', (tester) async {
+    final badge = find.text('Flutter $libraryVersion');
+    host = FakeHost();
+    await open(tester, host);
+    expect(badge, findsNothing);
+    final tile = tester.getRect(find.byKey(const ValueKey('card-100')));
+    host.onConfig!(const HostConfig(showBadge: true));
+    await settle(tester);
+    expect(badge, findsOneWidget);
+    // Không đổi bố cục, trình đọc màn hình không thấy.
+    expect(tester.getRect(find.byKey(const ValueKey('card-100'))), tile);
+    expect(find.semantics.byLabel('Flutter $libraryVersion'), findsNothing);
+    await tester.tap(find.text('Charizard'));
+    await settle(tester);
+    expect(badge, findsOneWidget);
+    host.onConfig!(const HostConfig());
+    await settle(tester);
+    expect(badge, findsNothing);
+  });
+
+  testWidgets('a touch on the badge reaches the card under it', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    host = FakeHost(config: const HostConfig(showBadge: true));
+    await open(tester, host);
+    final centre = tester.getCenter(find.text('Flutter $libraryVersion'));
+    final result = tester.hitTestOnBinding(centre);
+    final badge = tester.renderObject(find.text('Flutter $libraryVersion'));
+    expect(result.path.map((e) => e.target), isNot(contains(badge)));
+    expect(result.path.map((e) => e.target), contains(tester.renderObject(find.byType(ListView))));
+  });
+
+  testWidgets('the badge leaves the main button free', (tester) async {
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // (inset dưới, mép cử chỉ, nền tảng)
+    const bottoms = [
+      (34.0, 0.0, TargetPlatform.iOS),
+      (24.0, 24.0, TargetPlatform.android),
+      (48.0, 0.0, TargetPlatform.android),
+      (0.0, 0.0, TargetPlatform.android),
+    ];
+    for (final (inset, edge, platform) in bottoms) {
+      for (final width in [320.0, 390.0]) {
+        for (final scale in [1.0, 2.0]) {
+          final at = '$inset $platform ${width}x$scale';
+          tester.view.physicalSize = Size(width, 844);
+          tester.view.devicePixelRatio = 1;
+          tester.view.viewPadding = FakeViewPadding(bottom: inset);
+          tester.view.padding = FakeViewPadding(bottom: inset);
+          tester.view.systemGestureInsets = FakeViewPadding(left: edge, right: edge, bottom: inset);
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+
+          Future<void> free(Finder button) async {
+            final badge = find.ancestor(of: find.text('Flutter $libraryVersion'), matching: find.byType(Container));
+            final mark = tester.getRect(badge.first);
+            expect(mark.height, 16, reason: at);
+            expect(mark.left >= 0 && mark.right <= width && mark.bottom <= 844, isTrue, reason: '$mark $at');
+            final rect = tester.getRect(button);
+            expect(mark.overlaps(rect), isFalse, reason: '$mark over $rect $at');
+            if (inset >= 16 && !(platform == TargetPlatform.android && edge == 0)) {
+              expect(mark.left, 32, reason: at);
+              expect(844 - mark.center.dy, inset / 2, reason: at);
+            } else {
+              expect(mark.left, 4, reason: at);
+              expect(844 - mark.bottom, inset, reason: at);
+            }
+          }
+
+          Future<void> toEnd() async {
+            for (var i = 0; i < 4; i++) {
+              await tester.drag(find.byType(Scrollable).first, const Offset(0, -900), warnIfMissed: false);
+              await settle(tester);
+            }
+          }
+
+          // Lưới: màn lỗi có nút thử lại.
+          host = FakeHost(config: const HostConfig(showBadge: true))..answer = () async => throw HostNetworkException();
+          await tester.pumpWidget(const SizedBox());
+          await open(tester, host, platform: platform);
+          await free(find.byType(PokeButton));
+
+          // Xem thẻ: nút lật.
+          host = FakeHost(config: const HostConfig(showBadge: true));
+          await tester.pumpWidget(const SizedBox());
+          await open(tester, host, platform: platform);
+          await tester.tap(find.text('Charizard'));
+          await settle(tester);
+          await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -900), warnIfMissed: false);
+          await settle(tester);
+          await free(find.widgetWithText(PokeButton, 'Flip card'));
+          if (scale == 1) await toEnd();
+          expect(tester.takeException(), isNull, reason: at);
+        }
+      }
+    }
+  });
+
+  test('the badge shows the version of pubspec.yaml', () {
+    final pubspec = File('pubspec.yaml').readAsLinesSync();
+    expect(pubspec, contains('version: $libraryVersion'));
   });
 
   testWidgets('a reload while loading sends nothing more', (tester) async {
