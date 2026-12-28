@@ -64,3 +64,7 @@ Poké Ball vàng + số; giá gốc gạch ngang. Trình đọc màn hình đọ
 - Đang tải: vòng xoay `accent` ở giữa. Kéo làm mới: vòng xoay trên nền tròn `surface` viền `outline`.
 - Trống / lỗi chưa có dữ liệu: ở giữa, tiêu đề 16 semibold, một câu `muted`, nút chính "Thử lại" nếu là lỗi.
 - Banner (đã có dữ liệu): nền `surface`, viền `error`, bo 12, chữ và một hành động màu `accent`.
+
+## Xem thẻ (bộ sưu tập)
+
+Nền theo theme, thanh trên có tên thẻ, thẻ lớn tỉ lệ 600 × 825 (nền `inset`, bo 20), nhãn độ hiếm, ngày đổi, nút phụ "Lật thẻ" ở đáy (chữ to thì cuộn). Lật, vệt sáng và giảm chuyển động như F01. Trên lưới: số thẻ ở trên, kéo để làm mới; chỉ khi trình đọc màn hình bật mới có nút tải lại ở cuối thanh trên.
