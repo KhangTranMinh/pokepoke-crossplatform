@@ -9,7 +9,22 @@ plugins {
 }
 
 group = "com.khangtm.pokepoke"
-version = "0.4.1"
+version = "0.5.0"
+
+// Nhãn trên trang ghi đúng version đang build: sinh hằng số từ [version].
+val versionSource = tasks.register("generateVersionSource") {
+    val libraryVersion = version.toString()
+    val output = layout.buildDirectory.dir("generated/version/kotlin")
+    inputs.property("version", libraryVersion)
+    outputs.dir(output)
+    doLast {
+        val file = output.get().file("com/khangtm/pokepoke/rewards/LibraryVersion.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            "package com.khangtm.pokepoke.rewards\n\ninternal const val LIBRARY_VERSION = \"$libraryVersion\"\n",
+        )
+    }
+}
 
 kotlin {
     android {
@@ -35,6 +50,9 @@ kotlin {
     }
 
     sourceSets {
+        commonMain {
+            kotlin.srcDir(versionSource)
+        }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

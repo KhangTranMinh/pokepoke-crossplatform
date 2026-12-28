@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
                 RewardsPage(
                     hostApi = FakeHostApi,
                     config = HostConfig(
+                        showBadge = true,
                         language = if (vietnamese) "vi" else "en",
                         darkTheme = dark,
                         themeId = THEMES[theme],

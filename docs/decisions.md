@@ -64,3 +64,7 @@
 | 2026-12-28 | F02 | Thư viện 0.2.0 | Đổi giao diện |
 | 2026-12-28 | C11 | iOS dùng chevron ở mọi màn, bỏ ✕; lời đọc "Back" / "Quay lại", riêng bước chưa rõ kết quả giữ "Close" / "Đóng"; hành vi nút không đổi | User quyết định: app iOS đẩy trang vào stack điều hướng, không mở bằng `fullScreenCover` |
 | 2026-12-28 | C11 | Thư viện rewards 0.4.1, collection 0.2.1; app Android ở lại 0.4.0 / 0.2.0 | Android không đổi gì nhìn thấy (chỉ lời đọc nút ở màn đầu: "Back" thay "Close") |
+| 2026-12-28 | C12 | `showBadge` mặc định `false`, thiếu / sai kiểu trong kênh cũng `false`; trang không đoán môi trường. Swift dùng CMP phải truyền tham số (Kotlin không xuất mặc định) | User duyệt nhãn cho người test, không bao giờ hiện ở prod |
+| 2026-12-28 | C12 | Version trên nhãn: CMP sinh hằng số từ version Gradle; Dart dùng hằng số, test so với pubspec.yaml | Không lệch với bản build |
+| 2026-12-28 | C12 | Dải trống là inset dưới ≥ 16 không phải thanh nút. CMP: thanh nút khi Android có `tappableElement` ở đáy. Flutter: Android và `systemGestureInsets.left == 0` là thanh nút | Flutter không có `tappableElement`; chế độ cử chỉ luôn chừa mép bên. Android < 10 coi là thanh nút |
+| 2026-12-28 | C12 | Thanh dưới dán đáy của CMP báo chiều cao qua một `CompositionLocal` cho nhãn né lên; bản mẫu CMP bật nhãn | Đủ đơn giản, màn hình không phải biết |

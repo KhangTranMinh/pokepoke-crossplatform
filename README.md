@@ -39,7 +39,7 @@ Repo Maven dạng file, commit trong repo app (CI / CD của app build được,
 
 1. Publish như trên, chép `cmp/build/maven/` vào `pokepoke-android/libs-repo/`.
 2. `settings.gradle.kts`: `maven { url = uri("libs-repo"); content { includeGroup("com.khangtm.pokepoke") } }`.
-3. `implementation("com.khangtm.pokepoke:rewards:0.4.1")`.
+3. `implementation("com.khangtm.pokepoke:rewards:0.5.0")`.
 4. Nhúng: `RewardsPage(hostApi, config, callbacks)`. App tự ẩn trang khi `onClose()`; back ở kho do app xử lý, ở giỏ trang tự về kho. Đổi quà: xem [host-api.md](docs/host-api.md).
 
 Thư viện kéo theo `coil-network-okhttp` (OkHttp của app, bản mới hơn, được Gradle chọn).
@@ -72,7 +72,7 @@ flutter analyze
 flutter test
 (cd native/ios/tests && swift test)   # kênh phía Swift, chạy trên Mac
 (cd .android && ./gradlew :collection_host:testDebugUnitTest)   # kênh phía Kotlin
-flutter build aar --no-debug --no-profile --build-number 0.2.1   # Android: build/host/outputs/repo
+flutter build aar --no-debug --no-profile --build-number 0.3.0   # Android: build/host/outputs/repo
 native/ios/build.sh                   # iOS: build/ios-package/PokePokeCollection (FLUTTER=<đường dẫn> nếu flutter không ở PATH)
 ```
 
@@ -80,10 +80,10 @@ native/ios/build.sh                   # iOS: build/ios-package/PokePokeCollectio
 
 ### App Android lấy thư viện
 
-1. Build AAR như trên. Từ `build/host/outputs/repo/com/khangtm/pokepoke/` chép `.aar`, `.module`, `.pom` của `collection/flutter_release/0.2.1/` và `collection_host/collection_host_release/0.2.1/` vào đúng đường dẫn đó dưới `pokepoke-android/libs-repo/` (commit, như thư viện CMP).
+1. Build AAR như trên. Từ `build/host/outputs/repo/com/khangtm/pokepoke/` chép `.aar`, `.module`, `.pom` của `collection/flutter_release/0.3.0/` và `collection_host/collection_host_release/0.3.0/` vào đúng đường dẫn đó dưới `pokepoke-android/libs-repo/` (commit, như thư viện CMP).
 2. `settings.gradle.kts`: bộ lọc của `libs-repo` thành `includeGroupByRegex("com\\.khangtm\\.pokepoke(\\..+)?")`; thêm repo engine của Flutter:
    `maven { url = uri("https://storage.googleapis.com/download.flutter.io"); content { includeGroup("io.flutter") } }`.
-3. `implementation("com.khangtm.pokepoke.collection:flutter_release:0.2.1")` (dùng cho cả build debug của app).
+3. `implementation("com.khangtm.pokepoke.collection:flutter_release:0.3.0")` (dùng cho cả build debug của app).
 4. AAR có ba ABI; APK universal phình theo cả ba. Giới hạn `ndk.abiFilters` hoặc chia APK theo ABI.
 5. Nhúng:
 

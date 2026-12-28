@@ -22,6 +22,8 @@ data class CollectionConfig(
     /** api.md §20 */
     val themeId: String?,
     val startPath: String = "collection",
+    /** Vẽ nhãn công nghệ cho người test; app chính tắt ở prod. */
+    val showBadge: Boolean = false,
 )
 
 interface CollectionCallbacks {

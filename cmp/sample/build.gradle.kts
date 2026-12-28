@@ -21,7 +21,7 @@ android {
 
 dependencies {
     if (providers.gradleProperty("fromRepo").isPresent) {
-        implementation("com.khangtm.pokepoke:rewards:0.4.1")
+        implementation("com.khangtm.pokepoke:rewards:0.5.0")
     } else {
         implementation(project(":rewards"))
     }

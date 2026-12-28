@@ -1,6 +1,7 @@
 package com.khangtm.pokepoke.rewards.component
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
@@ -18,6 +19,8 @@ internal fun BarScaffold(
     modifier: Modifier = Modifier,
     content: @Composable (inlineBar: (@Composable () -> Unit)?) -> Unit,
 ) {
+    val pinned = LocalPinnedBar.current
+    DisposableEffect(pinned) { onDispose { pinned?.intValue = 0 } }
     SubcomposeLayout(modifier) { constraints ->
         val width = constraints.maxWidth
         val height = constraints.maxHeight
@@ -33,6 +36,7 @@ internal fun BarScaffold(
             // Bề rộng để lỏng: nội dung tự giới hạn (tablet), được đặt vào giữa.
             .map { it.measure(Constraints(maxWidth = width, minHeight = contentHeight, maxHeight = contentHeight)) }
         layout(width, height) {
+            pinned?.intValue = if (fits) barHeight else 0
             body.forEach { it.place((width - it.width) / 2, 0) }
             if (fits) measured.forEach { it.place(0, contentHeight) }
         }

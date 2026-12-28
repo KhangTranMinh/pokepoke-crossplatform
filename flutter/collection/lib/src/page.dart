@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'component/page_badge.dart';
 import 'component/plain_scroll.dart';
 import 'host.dart';
 import 'models.dart';
@@ -11,6 +12,7 @@ import 'strings.dart';
 import 'theme/page_palette.dart';
 import 'theme/page_theme.dart';
 import 'theme/type.dart';
+import 'version.dart';
 
 const screenName = 'collection';
 
@@ -91,14 +93,14 @@ class _CollectionAppState extends State<CollectionApp> {
           style: Type.body.copyWith(color: colors.text),
           child: ScrollConfiguration(
             behavior: const PlainScroll(),
-            child: ColoredBox(color: colors.background, child: _content(strings)),
+            child: ColoredBox(color: colors.background, child: _content(strings, config.showBadge)),
           ),
         ),
       ),
     );
   }
 
-  Widget _content(Strings strings) {
+  Widget _content(Strings strings, bool showBadge) {
     final open = _open;
     return Stack(
       children: [
@@ -123,6 +125,8 @@ class _CollectionAppState extends State<CollectionApp> {
               imageProvider: widget.imageProvider,
             ),
           ),
+        // Trên mọi màn, kể cả lớp phủ xem thẻ.
+        if (showBadge) const PageBadge(text: 'Flutter $libraryVersion'),
       ],
     );
   }

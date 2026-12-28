@@ -75,4 +75,5 @@ internal fun CollectionConfig.toMap(): Map<String, Any?> = mapOf(
     "darkTheme" to darkTheme,
     "themeId" to themeId,
     "startPath" to startPath,
+    "showBadge" to showBadge,
 )
