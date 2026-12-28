@@ -1,6 +1,6 @@
 // Lớp bọc Kotlin của kênh. Version AGP / Kotlin là của Flutter 3.50.4; app chính chỉ nhận AAR đã build.
 group = "com.khangtm.pokepoke.collection_host"
-version = "0.1.0"
+version = "0.2.0"
 
 buildscript {
     repositories {

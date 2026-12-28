@@ -26,3 +26,4 @@ Sau C01 + T39 (Android) + I25 (iOS): ổn trên cả hai app thì làm tiếp C0
 ## Sau đợt 3b: làm lại giao diện
 
 - [x] **C10: Làm lại giao diện trang CMP.** Thiết kế trung tính giữa Android và iOS, không giống Material, không thua bản SwiftUI. Theo bản mẫu user đã duyệt, ghi thành [design.md](design.md) (dùng chung với bộ sưu tập); chạy lại ảnh chụp en / vi, sáng / tối, chữ to, màn hẹp. Thư viện 0.4.0.
+- [x] **F02: Làm lại giao diện bộ sưu tập Flutter.** Theo [design.md](design.md), cùng một sản phẩm với trang CMP và app chính: thanh trên theo nền tảng, ô thẻ, màn xem thẻ nền theo theme, kéo để làm mới. Kênh, store, lớp bọc không đổi. Thư viện 0.2.0.

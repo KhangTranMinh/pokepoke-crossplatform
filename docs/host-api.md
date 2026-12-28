@@ -129,7 +129,8 @@ Thiếu hoặc sai kiểu: trang dùng mặc định cho cấu hình, coi respon
 
 ### Trang làm gì
 
+- Thanh trên, ô thẻ, màu theo [design.md](design.md) (từ 0.2.0), giống trang CMP; kênh và lớp bọc không đổi.
 - Lưới thẻ đã đổi theo thứ tự server trả (mới nhất trước); số cột theo bề rộng và cỡ chữ. Quà đã tắt vẫn hiện. Chạm thẻ → xem lớn (tên, độ hiếm, ngày đổi), lật xem mặt sau; thẻ hiếm có một vệt sáng khi mở. Bật giảm chuyển động thì không lật xoay, không vệt sáng.
-- Tải khi mở, khi app quay lại foreground, khi kéo xuống hoặc bấm tải lại. Mất mạng / lỗi: chưa có gì thì cả màn hình kèm nút thử lại, đã có thì giữ danh sách và hiện một dòng báo.
+- Tải khi mở, khi app quay lại foreground, khi kéo xuống (từ 0.2.0 nút tải lại chỉ hiện khi trình đọc màn hình đang bật). Mất mạng / lỗi: chưa có gì thì cả màn hình kèm nút thử lại, đã có thì giữ danh sách và hiện một dòng báo.
 - `401`, `426`, `403 feature_disabled`: không hiện lỗi, chờ app chính đóng trang.
 - Field lạ bỏ qua, độ hiếm lạ coi là thường, món thiếu `reward.id` bị bỏ.

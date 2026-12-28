@@ -2,15 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokepoke_collection/src/detail.dart';
+import 'package:pokepoke_collection/src/component/card_back.dart';
+import 'package:pokepoke_collection/src/component/glyph_button.dart';
+import 'package:pokepoke_collection/src/component/spinner.dart';
+import 'package:pokepoke_collection/src/component/tile_columns.dart';
 import 'package:pokepoke_collection/src/host.dart';
+import 'package:pokepoke_collection/src/icon/glyph.dart';
 import 'package:pokepoke_collection/src/page.dart';
-import 'package:pokepoke_collection/src/widgets.dart';
+import 'package:pokepoke_collection/src/screen/card_screen.dart';
 
 import 'fakes.dart';
 
-Future<void> open(WidgetTester tester, FakeHost host) async {
-  await tester.pumpWidget(CollectionApp(host: host, imageProvider: PendingImage.new));
+Future<void> open(WidgetTester tester, FakeHost host, {TargetPlatform platform = TargetPlatform.android}) async {
+  await tester.pumpWidget(CollectionApp(host: host, imageProvider: PendingImage.new, platform: platform));
   await tester.pump();
   await tester.pump();
 }
@@ -20,6 +24,12 @@ Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 20; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+/// TalkBack / VoiceOver đang bật.
+void screenReader(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(accessibleNavigation: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
 HostResponse ok(int count) => HostResponse(200, collectionJson(count));
@@ -94,6 +104,7 @@ void main() {
   });
 
   testWidgets('a failed reload keeps the cards and says so', (tester) async {
+    screenReader(tester);
     await open(tester, host);
     host.answer = () async => throw HostNetworkException();
     await tester.tap(find.bySemanticsLabel('Reload'));
@@ -124,7 +135,97 @@ void main() {
     expect(host.requests, hasLength(2));
   });
 
+  testWidgets('the reload button is there only for screen readers', (tester) async {
+    await open(tester, host);
+    expect(find.bySemanticsLabel('Reload'), findsNothing);
+    screenReader(tester);
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Reload'));
+    await settle(tester);
+    expect(host.requests, hasLength(2));
+  });
+
+  testWidgets('the back button and title follow the platform', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      final ios = platform == TargetPlatform.iOS;
+      host = FakeHost();
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, host, platform: platform);
+      Glyph glyph(String label) => tester
+          .widget<GlyphButton>(find.byWidgetPredicate((w) => w is GlyphButton && w.label == label))
+          .glyph;
+      final middle = tester.getSize(find.byType(CollectionApp)).width / 2;
+      final title = find.text('My collection');
+      if (ios) {
+        expect(tester.getCenter(title).dx, closeTo(middle, 1));
+      } else {
+        // Ngay sau nút 48.
+        expect(tester.getTopLeft(title).dx, 56);
+        expect(tester.widget<Text>(title).textAlign, isNull);
+      }
+      expect(glyph('Close'), ios ? Glyph.close : Glyph.arrow);
+      await tester.tap(find.text('Charizard'));
+      await settle(tester);
+      expect(glyph('Close card'), ios ? Glyph.chevron : Glyph.arrow);
+    }
+  });
+
+  test('two columns on a phone, more when wide, one when very narrow or at large font', () {
+    // Bề rộng đã trừ lề 16 hai bên.
+    expect([288.0, 328.0, 398.0, 608.0].map((w) => tileColumns(w, 1)), [1, 2, 2, 4]);
+    expect(tileColumns(328, 2), 1);
+  });
+
+  testWidgets('tiles in a row are as tall as each other', (tester) async {
+    host.answer = () async => HostResponse(
+      200,
+      collectionJson(2).replaceFirst('Charizard', 'Charizard with a very long name that wraps over lines'),
+    );
+    await open(tester, host);
+    double height(int id) => tester.getSize(find.byKey(ValueKey('card-$id'))).height;
+    expect(height(99), height(100));
+  });
+
+  testWidgets('tiles keep their name and date inside, in one and more columns', (tester) async {
+    const name = 'Gardevoir ex Special Illustration Rare, a very long name';
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (width, scale) in const [(320.0, 1.0), (390.0, 2.0), (390.0, 1.0), (840.0, 1.0)]) {
+      for (final language in ['vi', 'en']) {
+        // Đủ cao để mọi ô đều được dựng.
+        tester.view.physicalSize = Size(width, 4000);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        host = FakeHost(config: HostConfig(language: language))
+          ..answer = () async => HostResponse(200, collectionJson(3).replaceFirst('Charizard', name));
+        await tester.pumpWidget(const SizedBox());
+        await open(tester, host);
+        final date = language == 'vi' ? 'thg 1, 2027' : ', 2027';
+        for (final id in [100, 99, 98]) {
+          final at = '$id $language ${width}x$scale';
+          final tile = find.byKey(ValueKey('card-$id'));
+          final bounds = tester.getRect(tile);
+          final texts = find.descendant(of: tile, matching: find.byType(Text));
+          final found = tester.widgetList<Text>(texts).map((t) => t.data!).toList();
+          expect(found.any((t) => t.contains(date)), isTrue, reason: 'date $at: $found');
+          expect(found, contains(id == 100 ? name : names[100 - id]), reason: 'name $at');
+          for (final element in texts.evaluate()) {
+            final box = tester.getRect(find.byElementPredicate((e) => e == element));
+            expect(bounds.contains(box.topLeft) && box.right <= bounds.right && box.bottom <= bounds.bottom, isTrue,
+                reason: '$at: $box outside $bounds');
+            expect(box.height, greaterThan(0), reason: at);
+          }
+        }
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
   testWidgets('a reload while loading sends nothing more', (tester) async {
+    screenReader(tester);
     await open(tester, host);
     final response = Completer<HostResponse>();
     host.answer = () => response.future;
@@ -169,8 +270,9 @@ void main() {
     await open(tester, host);
     await tester.tap(find.text('Charizard'));
     await settle(tester);
-    expect(find.byType(CardDetail), findsOneWidget);
-    expect(find.text('Ultra rare · Redeemed Jan 20, 2027'), findsOneWidget);
+    expect(find.byType(CardScreen), findsOneWidget);
+    expect(find.text('Redeemed Jan 20, 2027'), findsOneWidget);
+    expect(find.text('Ultra rare'), findsWidgets);
     expect(find.byType(CardBack), findsNothing);
     await tester.tap(find.text('Flip card'));
     await settle(tester);
@@ -180,13 +282,13 @@ void main() {
     expect(find.byType(CardBack), findsNothing);
     await tester.tap(find.bySemanticsLabel('Close card'));
     await settle(tester);
-    expect(find.byType(CardDetail), findsNothing);
+    expect(find.byType(CardScreen), findsNothing);
 
     await tester.tap(find.text('Blastoise'));
     await settle(tester);
     host.onBack!();
     await settle(tester);
-    expect(find.byType(CardDetail), findsNothing);
+    expect(find.byType(CardScreen), findsNothing);
     // Back thừa không báo gì thêm.
     host.onBack!();
     expect(host.events.skip(1), ['canGoBack:true', 'canGoBack:false', 'canGoBack:true', 'canGoBack:false']);
@@ -228,6 +330,7 @@ void main() {
     expect(find.semantics.byLabel(label), findsNothing);
     expect(find.semantics.byLabel('Close'), findsNothing);
     expect(find.semantics.byLabel('Close card'), findsOne);
+    expect(find.semantics.byLabel('Charizard, Ultra rare'), findsOne);
     semantics.dispose();
   });
 
@@ -252,7 +355,8 @@ void main() {
     addTearDown(tester.view.reset);
     await open(tester, host);
     double left(String name) => tester.getTopLeft(find.text(name)).dx;
-    expect(left('Blastoise'), greaterThan(left('Charizard')));
+    // 320 là rất hẹp: một cột.
+    expect(left('Blastoise'), left('Charizard'));
 
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -262,7 +366,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Blastoise'));
     await settle(tester);
-    expect(find.byType(CardDetail), findsOneWidget);
+    expect(find.byType(CardScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

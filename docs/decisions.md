@@ -55,3 +55,10 @@
 | 2026-12-28 | C10 | Thư viện 0.4.0, API public không đổi, không thêm dependency | Như C03 |
 | 2026-12-28 | C10 | Lưới một cột: ô cao theo nội dung, không đo chiều cao trước, không `weight`. Test bố cục ô chạy trên simulator với `compose ui-test` (chỉ `iosTest`) | Đo trước ra thiếu làm mất giá và nút ở màn hẹp / chữ to; test host không vẽ được nếu không có Robolectric |
 | 2026-12-28 | C10 | Mất mạng ghi "You're offline" / "Không có mạng" như bản Flutter | Cùng một trạng thái, cùng chữ |
+| 2026-12-28 | F02 | Bảng màu Dart là hằng số giống hệt bản CMP, test hai bên ghim cùng bảng; `gold` chưa dùng nhưng vẫn giữ | Hai trang không lệch màu; `Color.lerp` của Flutter không ra đúng màu trộn Oklab của app |
+| 2026-12-28 | F02 | Bỏ nút tải lại; khi `accessibleNavigation` bật thì có nút ở cuối thanh trên | Trình đọc màn hình không kéo được; một nút dễ tìm và dễ test hơn custom action |
+| 2026-12-28 | F02 | Lưới đổi theo CMP: ô tối thiểu 140 × cỡ chữ, nên 320 dp còn 1 cột (trước 2); nội dung rộng tối đa 640 | Cùng cách chia cột |
+| 2026-12-28 | F02 | Xem thẻ: nền theo theme thay nền đen, thẻ là khung 600 × 825 nền `inset`, tên lên thanh trên, nhãn độ hiếm; thẻ thường không nhãn nhưng đọc cùng tên | Theo bản mẫu |
+| 2026-12-28 | F02 | Nền tảng lấy `defaultTargetPlatform`, `CollectionApp(platform:)` để test thay | Không đổi kênh hay hợp đồng |
+| 2026-12-28 | F02 | Ảnh chụp bằng widget test tạm (ép font Roboto), không commit; ảnh iOS cũng dùng Roboto | Môi trường test không có San Francisco |
+| 2026-12-28 | F02 | Thư viện 0.2.0 | Đổi giao diện |
