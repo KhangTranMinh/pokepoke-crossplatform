@@ -88,7 +88,6 @@ class _CardScreenState extends State<CardScreen> with TickerProviderStateMixin {
             children: [
               NavBar(
                 title: card.name,
-                closes: false,
                 backLabel: strings.closeCard,
                 onBack: widget.onClose,
               ),

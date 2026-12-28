@@ -25,13 +25,12 @@ import com.khangtm.pokepoke.rewards.theme.Type
 import com.khangtm.pokepoke.rewards.theme.colors
 
 /**
- * Thanh trên. Android: mũi tên, tiêu đề căn đầu. iOS: ✕ khi nút đóng cả trang ([closes]), còn lại chevron;
- * tiêu đề ở giữa.
+ * Thanh trên. Android: mũi tên, tiêu đề căn đầu. iOS: chevron ([backGlyph]), tiêu đề ở giữa. App chủ đẩy
+ * trang vào stack điều hướng nên không có nút ✕.
  */
 @Composable
 internal fun NavBar(
     title: String,
-    closes: Boolean,
     backSpoken: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -40,11 +39,7 @@ internal fun NavBar(
     trailing: @Composable () -> Unit = {},
 ) {
     val ios = LocalPagePlatform.current == PagePlatform.IOS
-    val glyph = when {
-        !ios -> Glyph.ARROW
-        closes -> Glyph.CLOSE
-        else -> Glyph.CHEVRON
-    }
+    val glyph = backGlyph(LocalPagePlatform.current)
     val bar = modifier.heightIn(min = Sizes.navBar).padding(horizontal = Space.xs)
     val back = @Composable { GlyphButton(glyph, backSpoken, onBack, enabled = backEnabled) }
     if (ios) {
@@ -67,6 +62,10 @@ internal fun NavBar(
         }
     }
 }
+
+/** Nút đầu thanh trên, giống nhau ở mọi màn. */
+internal fun backGlyph(platform: PagePlatform): Glyph =
+    if (platform == PagePlatform.IOS) Glyph.CHEVRON else Glyph.ARROW
 
 @Composable
 private fun NavTitle(text: String, style: TextStyle, announce: Boolean, modifier: Modifier) {

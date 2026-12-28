@@ -38,7 +38,8 @@ internal fun ColumnScope.UnknownScreen(
         strings,
         actions,
         bottomInset,
-        closes = true,
+        // Nút này rời trang chứ không về giỏ.
+        backSpoken = strings.close,
         notice = {
             Column(
                 Modifier

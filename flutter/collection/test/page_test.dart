@@ -166,7 +166,7 @@ void main() {
         expect(tester.getTopLeft(title).dx, 56);
         expect(tester.widget<Text>(title).textAlign, isNull);
       }
-      expect(glyph('Close'), ios ? Glyph.close : Glyph.arrow);
+      expect(glyph('Back'), ios ? Glyph.chevron : Glyph.arrow);
       await tester.tap(find.text('Charizard'));
       await settle(tester);
       expect(glyph('Close card'), ios ? Glyph.chevron : Glyph.arrow);
@@ -258,7 +258,7 @@ void main() {
     final response = Completer<HostResponse>();
     host.answer = () => response.future;
     await open(tester, host);
-    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.tap(find.bySemanticsLabel('Back'));
     expect(host.events.last, 'close');
     await tester.pumpWidget(const SizedBox());
     response.complete(ok(1));
@@ -328,7 +328,7 @@ void main() {
     await tester.tap(find.text('Charizard'));
     await settle(tester);
     expect(find.semantics.byLabel(label), findsNothing);
-    expect(find.semantics.byLabel('Close'), findsNothing);
+    expect(find.semantics.byLabel('Back'), findsNothing);
     expect(find.semantics.byLabel('Close card'), findsOne);
     expect(find.semantics.byLabel('Charizard, Ultra rare'), findsOne);
     semantics.dispose();

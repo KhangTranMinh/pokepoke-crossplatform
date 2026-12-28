@@ -20,7 +20,7 @@ import com.khangtm.pokepoke.rewards.theme.Space
 
 /**
  * Khung chung của các bước đổi quà: thanh trên, các món của đơn, thanh dưới. [notice] nằm trên danh sách.
- * [closes]: nút trên đóng cả trang.
+ * [backSpoken]: lời đọc của nút trên.
  */
 @Composable
 internal fun ColumnScope.OrderScreen(
@@ -29,15 +29,14 @@ internal fun ColumnScope.OrderScreen(
     strings: RewardsStrings,
     actions: RewardsActions,
     bottomInset: Dp,
-    closes: Boolean = false,
+    backSpoken: String = strings.back,
     backEnabled: Boolean = true,
     notice: (@Composable () -> Unit)? = null,
     bar: @Composable ColumnScope.() -> Unit,
 ) {
     NavBar(
         title,
-        closes = closes,
-        backSpoken = if (closes) strings.close else strings.back,
+        backSpoken = backSpoken,
         onBack = actions.back,
         modifier = Modifier.pageWidth(),
         backEnabled = backEnabled,

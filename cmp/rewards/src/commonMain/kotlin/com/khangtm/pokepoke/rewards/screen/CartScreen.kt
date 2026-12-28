@@ -49,7 +49,7 @@ internal fun ColumnScope.CartScreen(
     list: LazyListState,
     bottomInset: Dp,
 ) {
-    NavBar(strings.cartTitle, closes = false, strings.back, actions.back, Modifier.pageWidth())
+    NavBar(strings.cartTitle, strings.back, actions.back, Modifier.pageWidth())
     ScreenBanners(state, state.cart, strings, actions)
     // Lý do bị từ chối nằm đầu danh sách: cuộn về đó.
     LaunchedEffect(state.refusal) {

@@ -62,3 +62,5 @@
 | 2026-12-28 | F02 | Nền tảng lấy `defaultTargetPlatform`, `CollectionApp(platform:)` để test thay | Không đổi kênh hay hợp đồng |
 | 2026-12-28 | F02 | Ảnh chụp bằng widget test tạm (ép font Roboto), không commit; ảnh iOS cũng dùng Roboto | Môi trường test không có San Francisco |
 | 2026-12-28 | F02 | Thư viện 0.2.0 | Đổi giao diện |
+| 2026-12-28 | C11 | iOS dùng chevron ở mọi màn, bỏ ✕; lời đọc "Back" / "Quay lại", riêng bước chưa rõ kết quả giữ "Close" / "Đóng"; hành vi nút không đổi | User quyết định: app iOS đẩy trang vào stack điều hướng, không mở bằng `fullScreenCover` |
+| 2026-12-28 | C11 | Thư viện rewards 0.4.1, collection 0.2.1; app Android ở lại 0.4.0 / 0.2.0 | Android không đổi gì nhìn thấy (chỉ lời đọc nút ở màn đầu: "Back" thay "Close") |
