@@ -12,6 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.khangtm.pokepoke.rewards.screen.RewardsActions
+import com.khangtm.pokepoke.rewards.screen.RewardsContent
+import com.khangtm.pokepoke.rewards.theme.RewardsTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

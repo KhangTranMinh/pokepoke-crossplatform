@@ -29,6 +29,7 @@ interface HostCallbacks {
 ## Trang làm gì (từ 0.3.0)
 
 - `startPath`: `rewards` (kho) hoặc `rewards/cart` (giỏ); giá trị khác mở kho.
+- Thanh trên theo nền tảng (từ 0.4.0, [design.md](design.md)): Android là mũi tên; iOS là ✕ khi nút đóng cả trang, chevron ở màn trong. Hợp đồng không đổi.
 - Back: ở giỏ, nút back của trang và back hệ thống (Android, trang tự bắt) đều về kho. Ở kho, nút đóng của trang gọi `onClose()`, còn back hệ thống do app chính xử lý.
 - Android tạo lại màn hình (xoay máy, đổi ngôn ngữ) thì trang giữ state và request đang chạy, app chính không phải làm gì. Trang bị gỡ khỏi composition thì request bị hủy.
 - Request chạy lần lượt, không song song.

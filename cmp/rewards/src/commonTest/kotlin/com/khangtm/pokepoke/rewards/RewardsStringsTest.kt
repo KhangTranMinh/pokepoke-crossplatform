@@ -11,15 +11,7 @@ class RewardsStringsTest {
         assertEquals("Rewards", RewardsStrings.of("fr").shopTitle)
         assertEquals("Giá 475 credit, giá gốc 500 credit", RewardsStrings.of("vi").priceSpoken(475, 500))
         assertEquals("Price 1 credit", RewardsStrings.of("en").priceSpoken(1, 1))
-    }
-
-    @Test
-    fun `every theme id has its own accent and unknown ids use the default`() {
-        val themes = listOf(null, "fire", "water", "grass", "electric", "psychic", "dragon")
-
-        for (dark in listOf(false, true)) {
-            assertEquals(themes.size, themes.map { rewardsColors(dark, it).accent }.toSet().size)
-            assertEquals(rewardsColors(dark, null), rewardsColors(dark, "ghost"))
-        }
+        assertEquals("Tổng 570 credit, giá gốc 600 credit", RewardsStrings.of("vi").totalSpoken(570, 600))
+        assertEquals("Left after redeeming: 1 credit", RewardsStrings.of("en").leftAfterSpoken(1))
     }
 }

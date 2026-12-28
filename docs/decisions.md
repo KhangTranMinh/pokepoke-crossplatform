@@ -44,3 +44,14 @@
 | 2026-12-25 | F01 | Chữ và ngày (`Jan 10, 2027` / `10 thg 1, 2027`) viết trong code, không `intl` | Ngôn ngữ do app chính quyết định, ít chữ |
 | 2026-12-25 | F01 | Tiêu đề chỉ phóng chữ tới 1,4 lần | Vốn đã 28pt, phóng hết cỡ chiếm mất chỗ của thẻ |
 | 2026-12-25 | F01 | Đo so với CMP (cách đo: README). APK arm64 +14,74 MB (CMP +0,80), tải về +6,85 (+0,41); iOS app +13,75 MB (CMP +34,02). Android mở lần đầu tới khung hình đầu 71 ms (CMP 48 ms) trên giả lập; iOS chỉ đo trên simulator, Flutter chạy debug nên không so được | Yêu cầu của F01 |
+| 2026-12-28 | C10 | Giao diện theo bản mẫu user duyệt, ghi ở `docs/design.md`. Màu đúng bảng của app chính, kể cả theme theo hệ: tính sẵn thành hằng số, test ghim bảng. `outline` là `outlineVariant` của app (bản mẫu vẽ viền sáng nhạt hơn một chút) | Cùng một sản phẩm; bản Flutter không tính được màu trộn kiểu Compose (Oklab) |
+| 2026-12-28 | C10 | Nút phụ viền `outline`, chữ `text` như bản mẫu | Chỉ nút chính mang màu nhấn |
+| 2026-12-28 | C10 | Nút nạp credit của giỏ nằm cạnh "Số dư" ở thanh dưới; giỏ trống vẫn có thanh với số dư và nạp. Mức giảm của gói thành một dòng chú thích; dòng giỏ không ghi số còn lại | host-api.md hứa có nút nạp ở cả hai màn; thanh trên của iOS không đủ chỗ cho nút chữ |
+| 2026-12-28 | C10 | Thanh dưới cao quá 40% chỗ còn lại thì thành mục cuối danh sách | Chữ to, xoay ngang không bị che |
+| 2026-12-28 | C10 | Lưới: ô tối thiểu 140 dp × cỡ chữ (1–2), nội dung rộng tối đa 640; một cột thì ô ≤ 360 và ảnh 3:2 | 390 dp ra 2 cột, 320 dp ra 1, tablet 4 |
+| 2026-12-28 | C10 | Lỗi / trống có tiêu đề và một câu như bản Flutter; độ hiếm cao nhất tiếng Việt là "Siêu hiếm" (trước là "Rất hiếm") | Hai trang dùng cùng chữ |
+| 2026-12-28 | C10 | Nền tảng (hình nút, chỗ tiêu đề) là `LocalPagePlatform` nội bộ, mặc định theo nơi chạy | Test / ảnh chụp vẽ được cả hai, API không đổi |
+| 2026-12-28 | C10 | Ảnh chụp bằng test tạm `ImageComposeScene` trên simulator, không commit | Không thêm dependency; ảnh Pokémon không vào repo public |
+| 2026-12-28 | C10 | Thư viện 0.4.0, API public không đổi, không thêm dependency | Như C03 |
+| 2026-12-28 | C10 | Lưới một cột: ô cao theo nội dung, không đo chiều cao trước, không `weight`. Test bố cục ô chạy trên simulator với `compose ui-test` (chỉ `iosTest`) | Đo trước ra thiếu làm mất giá và nút ở màn hẹp / chữ to; test host không vẽ được nếu không có Robolectric |
+| 2026-12-28 | C10 | Mất mạng ghi "You're offline" / "Không có mạng" như bản Flutter | Cùng một trạng thái, cùng chữ |

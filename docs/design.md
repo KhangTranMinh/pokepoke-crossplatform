@@ -1,0 +1,66 @@
+# Giao diện chung của hai trang
+
+Áp dụng cho `cmp/rewards` và `flutter/collection`. Hai trang trông như một sản phẩm, cùng màu với app chính. Không thành phần Material / Cupertino, không ripple, không font icon.
+
+## Màu
+
+Đúng bảng màu của app chính (`pokepoke-android/ui/designsystem/.../theme`), tính sẵn cho từng `themeId` (`fire`, `water`, `grass`, `electric`, `psychic`, `dragon`; `null` hoặc lạ → mặc định). Giá trị đầy đủ ở `theme/` của mỗi trang; test hai bên ghim cùng một bảng, đổi thì đổi cả hai.
+
+| Vai | Dùng cho | Mặc định sáng | Mặc định tối |
+|---|---|---|---|
+| `background` | nền trang | `#FFF8F6` | `#1A110F` |
+| `surface` | ô, dòng, thanh dưới, banner | `#FFFFFF` | `#271D1B` |
+| `inset` | nền sau ảnh, nút tắt | `#FCEAE5` | `#322825` |
+| `text` | chữ, hình nút | `#231917` | `#F1DFDA` |
+| `muted` | chữ phụ | `#53433F` | `#D8C2BC` |
+| `outline` | viền, kẻ (`outlineVariant`) | `#D8C2BC` | `#53433F` |
+| `accent` / `onAccent` | nút chính, huy hiệu, nhãn siêu hiếm | `#B8401F` / `#FFFFFF` | `#FFB5A0` / `#5F1500` |
+| `container` / `onContainer` | nút tonal (nạp credit) | `#FFDBD1` / `#3B0900` | `#8F2A0B` / `#FFDBD1` |
+| `gold` | chỉ cho credit, không đổi theo theme | `#A87200` | `#FFC72C` |
+| `error` | hết hàng, lỗi | `#BA1A1A` | `#FFB4AB` |
+
+Chữ tương phản ≥ 4,5:1; hình và vàng ≥ 3:1; test cho mọi theme, sáng và tối.
+
+## Chữ và khoảng cách
+
+- Tiêu đề thanh trên 20 semibold (Android) / 17 semibold (iOS); số dư 20 bold; tên thẻ 16 semibold; chữ thường 15; giá và nút 15 semibold; chú thích 13; nhãn độ hiếm 11 semibold. Font của hệ thống.
+- Khoảng cách 4 / 8 / 12 / 16 / 24. Lề ngang 16, giữa các ô 12. Nội dung rộng tối đa 640.
+- Bo góc: ô và danh sách 16, nút và banner 12, ảnh nhỏ 8, nhãn 10, nút tonal 20.
+
+## Thanh trên
+
+Cao 56, nút hình 48 × 48 ở đầu, tiêu đề cùng hàng, có thể thêm một nút ở cuối. Tiêu đề là heading, một dòng (cắt bằng …), chữ phóng tối đa 1,4 lần.
+
+| | Android | iOS |
+|---|---|---|
+| Màn đầu | mũi tên | ✕ (trang mở toàn màn hình) |
+| Màn trong | mũi tên | chevron |
+| Tiêu đề | căn đầu | ở giữa |
+
+Mở thẳng giỏ (`rewards/cart`) thì back vẫn về kho, nên giỏ là màn trong. Bước chưa rõ kết quả đóng cả trang: ✕ trên iOS. Đang gửi đơn: nút tắt và mờ đi.
+
+## Ô thẻ
+
+Nền `surface`, viền 1, bo 16. Vùng ảnh nền `inset`, vuông (một cột thì 3:2), ảnh co vừa, không cắt (ảnh thẻ 600 × 825 hay ảnh giữ chỗ vuông). Đang tải / lỗi: chỉ còn nền. Nhãn độ hiếm ở góc trên đầu của ảnh: siêu hiếm nền `accent`, hiếm nền `surface`, thường không có nhãn nhưng trình đọc màn hình vẫn đọc. Dưới ảnh: tên, rồi chi tiết; nút (nếu có) nằm đáy.
+
+Lưới: ô rộng tối thiểu 140 × cỡ chữ (1–2), điện thoại 2 cột, màn rộng nhiều hơn, rất hẹp hoặc chữ to 1 cột (ô rộng tối đa 360). Các ô cùng hàng cao bằng nhau.
+
+## Credit
+
+Poké Ball vàng + số; giá gốc gạch ngang. Trình đọc màn hình đọc cả chữ "credit".
+
+## Dòng và thanh dưới
+
+- Danh sách gộp: một khung, kẻ ngăn; ảnh nhỏ 52 × 70, tên, giá, nhãn tình trạng, nút thùng rác (đọc kèm tên món).
+- Thanh dưới: nền `surface`, kẻ trên, chừa inset đáy; tổng và nút chính. Cao quá 40% chỗ còn lại (chữ to, xoay ngang) thì thành mục cuối của nội dung cuộn.
+
+## Nút và hình
+
+- Chính: nền `accent`. Phụ: viền `outline`, chữ `text`. Tắt: nền `inset`, chữ `muted`. Bo 12, cao tối thiểu 48. Nhấn thì mờ đi.
+- Hình vẽ tay trên lưới 24, nét 2,1, đầu tròn: mũi tên, chevron, ✕, giỏ, thùng rác, Poké Ball.
+
+## Trạng thái
+
+- Đang tải: vòng xoay `accent` ở giữa. Kéo làm mới: vòng xoay trên nền tròn `surface` viền `outline`.
+- Trống / lỗi chưa có dữ liệu: ở giữa, tiêu đề 16 semibold, một câu `muted`, nút chính "Thử lại" nếu là lỗi.
+- Banner (đã có dữ liệu): nền `surface`, viền `error`, bo 12, chữ và một hành động màu `accent`.
