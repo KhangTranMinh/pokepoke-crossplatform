@@ -70,13 +70,13 @@ class PageBadgeTest {
 
     @Test
     fun `the badge is hidden unless asked for`() = runSkikoComposeUiTest(Size(390f, 844f), Density(1f)) {
-        setContent { RewardsTheme(false, null) { RewardsContent(cart, strings, actions) } }
+        setContent { RewardsTheme(testColors) { RewardsContent(cart, strings, actions) } }
         onAllNodesWithTag(badge).assertCountEquals(0)
     }
 
     @Test
     fun `the badge is not read by screen readers`() = runSkikoComposeUiTest(Size(390f, 844f), Density(1f)) {
-        setContent { RewardsTheme(false, null) { RewardsContent(cart, strings, actions, showBadge = true) } }
+        setContent { RewardsTheme(testColors) { RewardsContent(cart, strings, actions, showBadge = true) } }
         val node = onNode(hasTestTag(badge)).fetchSemanticsNode()
         assertFalse(SemanticsProperties.Text in node.config)
         assertFalse(SemanticsProperties.ContentDescription in node.config)
@@ -88,7 +88,7 @@ class PageBadgeTest {
     fun `a touch on the badge reaches what is under it`() = runSkikoComposeUiTest(Size(390f, 844f), Density(1f)) {
         var taps = 0
         setContent {
-            RewardsTheme(false, null) {
+            RewardsTheme(testColors) {
                 Box(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().clickable { taps++ })
                     PageBadge(badge, WindowInsets(bottom = 34.dp), buttons = false) { 0 }
@@ -120,7 +120,7 @@ class PageBadgeTest {
             var show by mutableStateOf(false)
             setContent {
                 CompositionLocalProvider(LocalPagePlatform provides bottom.platform) {
-                    RewardsTheme(false, null) {
+                    RewardsTheme(testColors) {
                         RewardsContent(
                             state,
                             strings,

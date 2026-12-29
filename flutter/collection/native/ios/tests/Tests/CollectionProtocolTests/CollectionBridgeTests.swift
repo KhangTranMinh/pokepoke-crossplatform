@@ -3,6 +3,10 @@ import Testing
 
 @testable import CollectionProtocol
 
+private let testColors = CollectionColors(
+    background: 1, surface: 2, inset: 3, text: 4, muted: 5, outline: 6,
+    accent: 7, onAccent: 8, container: 9, onContainer: 10, gold: 11, error: 12)
+
 private struct FakeApi: CollectionHostApi {
     let answer: @Sendable (String, String, String?) async throws -> CollectionHostResponse
 
@@ -16,7 +20,7 @@ private final class Harness {
     var events: [String] = []
     var replies: [CollectionReply] = []
     lazy var bridge = CollectionBridge(
-        hostApi: api, config: CollectionConfig(language: "vi", darkTheme: true, themeId: "fire"),
+        hostApi: api, config: CollectionConfig(language: "vi", darkTheme: true, colors: testColors),
         onClose: { self.events.append("close") }, onScreenViewed: { self.events.append("viewed:\($0)") })
     private let api: FakeApi
 
@@ -43,7 +47,16 @@ struct CollectionBridgeTests {
     @Test func readyAnswersWithTheConfig() {
         let harness = Harness()
         harness.call("ready")
-        #expect(harness.replies == [.config(CollectionConfig(language: "vi", darkTheme: true, themeId: "fire"))])
+        #expect(harness.replies == [.config(CollectionConfig(language: "vi", darkTheme: true, colors: testColors))])
+    }
+
+    @Test func everyColourRoleGoesToTheChannel() {
+        let config = CollectionConfig(language: "vi", darkTheme: true, colors: testColors)
+        #expect(
+            config.flutterValue["colors"] as? [String: Int32] == [
+                "background": 1, "surface": 2, "inset": 3, "text": 4, "muted": 5, "outline": 6,
+                "accent": 7, "onAccent": 8, "container": 9, "onContainer": 10, "gold": 11, "error": 12,
+            ])
     }
 
     @Test func sendPassesTheRequestAndReturnsTheResponse() async {

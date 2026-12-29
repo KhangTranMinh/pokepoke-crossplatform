@@ -1,7 +1,7 @@
 name: collection_host
 description: "Android wrapper of the HostApi channel (iOS: ../native/ios)."
 publish_to: none
-version: 0.3.0
+version: 0.4.0
 
 environment:
   sdk: ^3.14.4

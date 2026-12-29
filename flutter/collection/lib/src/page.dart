@@ -9,7 +9,6 @@ import 'screen/card_screen.dart';
 import 'screen/collection_screen.dart';
 import 'store.dart';
 import 'strings.dart';
-import 'theme/page_palette.dart';
 import 'theme/page_theme.dart';
 import 'theme/type.dart';
 import 'version.dart';
@@ -80,7 +79,7 @@ class _CollectionAppState extends State<CollectionApp> {
     final config = _config;
     // Chưa có cấu hình thì chưa biết sáng / tối: để trong suốt cho nền của view native lộ ra.
     if (config == null) return const SizedBox.expand();
-    final colors = pageColors(dark: config.darkTheme, themeId: config.themeId);
+    final colors = config.colors;
     final strings = Strings(config.language);
     return WidgetsApp(
       color: colors.accent,

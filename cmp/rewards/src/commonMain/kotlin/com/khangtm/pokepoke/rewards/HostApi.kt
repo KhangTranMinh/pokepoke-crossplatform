@@ -14,9 +14,7 @@ class HostNetworkException : Exception()
 data class HostConfig(
     /** "en" | "vi" */
     val language: String,
-    val darkTheme: Boolean,
-    /** api.md §20 */
-    val themeId: String?,
+    val colors: RewardsPageColors,
     /** "rewards" | "rewards/cart" */
     val startPath: String,
     /** Vẽ nhãn công nghệ cho người test; app chính tắt ở prod. */

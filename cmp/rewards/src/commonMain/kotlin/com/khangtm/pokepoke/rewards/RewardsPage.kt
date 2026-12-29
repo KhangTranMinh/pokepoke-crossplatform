@@ -49,7 +49,7 @@ fun RewardsPage(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { store.reload() }
     PlatformBackHandler(enabled = state.screen != Screen.SHOP) { if (!store.back()) store.close() }
 
-    RewardsTheme(config.darkTheme, config.themeId) {
+    RewardsTheme(config.colors) {
         RewardsContent(state, strings, store.actions(), modifier, config.showBadge)
     }
 }

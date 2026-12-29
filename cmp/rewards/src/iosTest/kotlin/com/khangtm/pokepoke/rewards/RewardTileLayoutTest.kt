@@ -51,7 +51,7 @@ class RewardTileLayoutTest {
             val state = RewardsState(Screen.SHOP, shop = Loadable(Shop(rewards, 5, 520)), balance = 520)
             // Màn đủ cao để mọi ô đều được dựng.
             runSkikoComposeUiTest(Size(width.toFloat(), 4000f), Density(1f, fontScale)) {
-                setContent { RewardsTheme(false, null) { RewardsContent(state, strings, actions) } }
+                setContent { RewardsTheme(testColors) { RewardsContent(state, strings, actions) } }
                 for (reward in rewards) {
                     val tag = "reward-${reward.id}"
                     val at = "$tag $language ${width}dp x$fontScale"

@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.khangtm.pokepoke"
-version = "0.5.0"
+version = "0.6.0"
 
 // Nhãn trên trang ghi đúng version đang build: sinh hằng số từ [version].
 val versionSource = tasks.register("generateVersionSource") {
