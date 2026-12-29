@@ -8,7 +8,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-internal const val CHANNEL_NAME = "com.khangtm.pokepoke/collection/v1"
+internal const val CHANNEL_NAME = "com.khangtm.pokepoke/collection/v2"
 
 /** Phía native của kênh (docs/host-api.md). [scope] bị hủy thì mọi request đang chạy bị hủy. */
 internal class CollectionBridge(
@@ -73,7 +73,7 @@ internal class CollectionBridge(
 internal fun CollectionConfig.toMap(): Map<String, Any?> = mapOf(
     "language" to language,
     "darkTheme" to darkTheme,
-    "themeId" to themeId,
+    "colors" to colors.toMap(),
     "startPath" to startPath,
     "showBadge" to showBadge,
 )

@@ -4,22 +4,7 @@
 
 ## Màu
 
-Đúng bảng màu của app chính (`pokepoke-android/ui/designsystem/.../theme`), tính sẵn cho từng `themeId` (`fire`, `water`, `grass`, `electric`, `psychic`, `dragon`; `null` hoặc lạ → mặc định). Giá trị đầy đủ ở `theme/` của mỗi trang; test hai bên ghim cùng một bảng, đổi thì đổi cả hai.
-
-| Vai | Dùng cho | Mặc định sáng | Mặc định tối |
-|---|---|---|---|
-| `background` | nền trang | `#FFF8F6` | `#1A110F` |
-| `surface` | ô, dòng, thanh dưới, banner | `#FFFFFF` | `#271D1B` |
-| `inset` | nền sau ảnh, nút tắt | `#FCEAE5` | `#322825` |
-| `text` | chữ, hình nút | `#231917` | `#F1DFDA` |
-| `muted` | chữ phụ | `#53433F` | `#D8C2BC` |
-| `outline` | viền, kẻ (`outlineVariant`) | `#D8C2BC` | `#53433F` |
-| `accent` / `onAccent` | nút chính, huy hiệu, nhãn siêu hiếm | `#B8401F` / `#FFFFFF` | `#FFB5A0` / `#5F1500` |
-| `container` / `onContainer` | nút tonal (nạp credit) | `#FFDBD1` / `#3B0900` | `#8F2A0B` / `#FFDBD1` |
-| `gold` | chỉ cho credit, không đổi theo theme | `#A87200` | `#FFC72C` |
-| `error` | hết hàng, lỗi | `#BA1A1A` | `#FFB4AB` |
-
-Chữ tương phản ≥ 4,5:1; hình và vàng ≥ 3:1; test cho mọi theme, sáng và tối.
+App chính đưa 12 vai màu vào qua `HostConfig` / `CollectionConfig`; thư viện không có bảng màu nào. Vai, chỗ dùng, cặp cần tương phản: [host-api.md](host-api.md), mục "Màu". Trang không dùng màu nào ngoài 12 vai, trừ màu cố định không thuộc theme ghi ở mục đó. App mẫu giữ vài bộ riêng (mặc định, Fire; sáng và tối) để chạy và chụp màn hình.
 
 ## Chữ và khoảng cách
 
@@ -66,7 +51,7 @@ Poké Ball vàng + số; giá gốc gạch ngang. Trình đọc màn hình đọ
 
 ## Xem thẻ (bộ sưu tập)
 
-Nền theo theme, thanh trên có tên thẻ, thẻ lớn tỉ lệ 600 × 825 (nền `inset`, bo 20), nhãn độ hiếm, ngày đổi, nút phụ "Lật thẻ" ở đáy (chữ to thì cuộn). Lật, vệt sáng và giảm chuyển động như F01. Trên lưới: số thẻ ở trên, kéo để làm mới; chỉ khi trình đọc màn hình bật mới có nút tải lại ở cuối thanh trên.
+Nền `background`, thanh trên có tên thẻ, thẻ lớn tỉ lệ 600 × 825 (nền `inset`, bo 20), nhãn độ hiếm, ngày đổi, nút phụ "Lật thẻ" ở đáy (chữ to thì cuộn). Lật, vệt sáng và giảm chuyển động như F01. Trên lưới: số thẻ ở trên, kéo để làm mới; chỉ khi trình đọc màn hình bật mới có nút tải lại ở cuối thanh trên.
 
 ## Nhãn công nghệ
 

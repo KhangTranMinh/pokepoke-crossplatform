@@ -1,9 +1,12 @@
 import 'package:flutter/services.dart';
 
+import 'theme/fallback_colors.dart';
+import 'theme/page_colors.dart';
+
 // Hợp đồng với app chính: docs/host-api.md, mục "Trang Flutter". Đổi ở đó trước, rồi mới sửa
 // file này và hai lớp bọc trong host/.
 
-const channelName = 'com.khangtm.pokepoke/collection/v1';
+const channelName = 'com.khangtm.pokepoke/collection/v2';
 
 class HostResponse {
   const HostResponse(this.status, this.body);
@@ -19,7 +22,7 @@ class HostConfig {
   const HostConfig({
     this.language = 'en',
     this.darkTheme = false,
-    this.themeId,
+    this.colors = fallbackLight,
     this.startPath = 'collection',
     this.showBadge = false,
   });
@@ -28,12 +31,12 @@ class HostConfig {
   factory HostConfig.from(Object? value) {
     final map = value is Map ? value : const {};
     final language = map['language'];
-    final themeId = map['themeId'];
+    final darkTheme = map['darkTheme'] == true;
     final startPath = map['startPath'];
     return HostConfig(
       language: language == 'vi' ? 'vi' : 'en',
-      darkTheme: map['darkTheme'] == true,
-      themeId: themeId is String ? themeId : null,
+      darkTheme: darkTheme,
+      colors: PageColors.tryParse(map['colors']) ?? (darkTheme ? fallbackDark : fallbackLight),
       startPath: startPath is String ? startPath : 'collection',
       showBadge: map['showBadge'] == true,
     );
@@ -41,7 +44,7 @@ class HostConfig {
 
   final String language;
   final bool darkTheme;
-  final String? themeId;
+  final PageColors colors;
   final String startPath;
 
   /// Vẽ nhãn công nghệ cho người test; app chính tắt ở prod.

@@ -1,7 +1,6 @@
 package com.khangtm.pokepoke.collection_host
 
 import android.content.Context
-import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -59,7 +58,8 @@ class CollectionPage(
     /** [context] là context của Activity. View cho trọn màn hình, không thêm padding inset. */
     fun createView(context: Context): View {
         check(!closed) { "CollectionPage is closed" }
-        return PageView(context, engine, if (config.darkTheme) DARK else LIGHT)
+        // Nền trước khung hình đầu tiên: đúng màu nền của trang.
+        return PageView(context, engine, config.colors.background or (0xFF shl 24))
     }
 
     fun back() {
@@ -73,12 +73,6 @@ class CollectionPage(
         scope.cancel()
         channel.setMethodCallHandler(null)
         engine.destroy()
-    }
-
-    private companion object {
-        // Nền trước khung hình đầu tiên, như PageColors.background.
-        val DARK = Color.rgb(0x0F, 0x11, 0x14)
-        val LIGHT = Color.rgb(0xF4, 0xF5, 0xF7)
     }
 }
 

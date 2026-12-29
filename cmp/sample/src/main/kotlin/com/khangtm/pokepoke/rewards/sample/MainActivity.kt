@@ -22,8 +22,6 @@ import com.khangtm.pokepoke.rewards.HostCallbacks
 import com.khangtm.pokepoke.rewards.HostConfig
 import com.khangtm.pokepoke.rewards.RewardsPage
 
-private val THEMES = listOf(null, "fire", "water", "grass", "electric", "psychic", "dragon")
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,7 +32,7 @@ class MainActivity : ComponentActivity() {
             var dark by rememberSaveable { mutableStateOf(false) }
             var mode by rememberSaveable { mutableStateOf(FakeHostApi.mode) }
             var discount by rememberSaveable { mutableStateOf(0) }
-            var theme by rememberSaveable { mutableStateOf(0) }
+            var fire by rememberSaveable { mutableStateOf(false) }
             var startCart by rememberSaveable { mutableStateOf(false) }
             FakeHostApi.mode = mode
             FakeHostApi.discountPercent = discount
@@ -57,8 +55,7 @@ class MainActivity : ComponentActivity() {
                     config = HostConfig(
                         showBadge = true,
                         language = if (vietnamese) "vi" else "en",
-                        darkTheme = dark,
-                        themeId = THEMES[theme],
+                        colors = sampleColors(fire, dark),
                         startPath = if (startCart) "rewards/cart" else "rewards",
                     ),
                     callbacks = callbacks,
@@ -73,7 +70,7 @@ class MainActivity : ComponentActivity() {
                                 Text("Backend: $mode")
                             }
                             Button(onClick = { discount = (discount + 5) % 15 }) { Text("Discount: $discount%") }
-                            Button(onClick = { theme = (theme + 1) % THEMES.size }) { Text("Theme: ${THEMES[theme]}") }
+                            Button(onClick = { fire = !fire }) { Text("Colours: ${if (fire) "Fire" else "default"}") }
                             Button(onClick = { startCart = !startCart }) { Text("Start in cart: $startCart") }
                             Button(onClick = { open = true }) { Text("Open rewards") }
                         }

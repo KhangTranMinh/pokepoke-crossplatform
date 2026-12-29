@@ -1,6 +1,40 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokepoke_collection/src/host.dart';
+import 'package:pokepoke_collection/src/theme/fallback_colors.dart';
+import 'package:pokepoke_collection/src/theme/page_colors.dart';
+
+const colorMap = {
+  'background': 0x101010,
+  'surface': 0x101011,
+  'inset': 0x101012,
+  'text': 0x101013,
+  'muted': 0x101014,
+  'outline': 0x101015,
+  'accent': 0x101016,
+  'onAccent': 0x101017,
+  'container': 0x101018,
+  'onContainer': 0x101019,
+  'gold': 0x10101A,
+  'error': 0x10101B,
+};
+
+List<Color> roles(PageColors c) => [
+  c.background,
+  c.surface,
+  c.inset,
+  c.text,
+  c.muted,
+  c.outline,
+  c.accent,
+  c.onAccent,
+  c.container,
+  c.onContainer,
+  c.gold,
+  c.error,
+];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -27,30 +61,34 @@ void main() {
   );
 
   test('the channel name carries the protocol version', () {
-    expect(channelName, 'com.khangtm.pokepoke/collection/v1');
+    expect(channelName, 'com.khangtm.pokepoke/collection/v2');
   });
 
   test('ready reads the config and listens for back and config', () async {
-    native = (_) => {'language': 'vi', 'darkTheme': true, 'themeId': 'fire', 'startPath': 'collection'};
+    native = (_) => {'language': 'vi', 'darkTheme': true, 'colors': colorMap, 'startPath': 'collection'};
     final configs = <HostConfig>[];
     var backs = 0;
     final config = await ChannelHost().ready(onConfig: configs.add, onBack: () => backs++);
-    expect((config.language, config.darkTheme, config.themeId), ('vi', true, 'fire'));
+    expect((config.language, config.darkTheme), ('vi', true));
+    expect(roles(config.colors), [for (final rgb in colorMap.values) Color(0xFF000000 | rgb)]);
     await fromNative('back');
     await fromNative('config', {'language': 'en', 'darkTheme': false});
     expect(backs, 1);
-    expect((configs.single.language, configs.single.themeId), ('en', null));
+    expect(configs.single.language, 'en');
+    // Không có màu: bộ dự phòng.
+    expect(configs.single.colors, same(fallbackLight));
   });
 
   test('a malformed or missing config falls back to defaults', () async {
     for (final answer in <Object? Function(MethodCall)>[
       (_) => 'nope',
-      (_) => {'language': 3, 'darkTheme': 'yes', 'themeId': 1, 'startPath': false},
+      (_) => {'language': 3, 'darkTheme': 'yes', 'colors': 1, 'startPath': false},
       (_) => throw PlatformException(code: 'failure'),
     ]) {
       native = answer;
       final config = await ChannelHost().ready(onConfig: (_) {}, onBack: () {});
-      expect((config.language, config.darkTheme, config.themeId, config.startPath), ('en', false, null, 'collection'));
+      expect((config.language, config.darkTheme, config.startPath), ('en', false, 'collection'));
+      expect(config.colors, same(fallbackLight));
     }
   });
 
@@ -62,6 +100,47 @@ void main() {
     }
     native = (_) => {'language': 'en'};
     expect((await ChannelHost().ready(onConfig: (_) {}, onBack: () {})).showBadge, isFalse);
+  });
+
+  test('every colour role of the host reaches the page, opaque', () async {
+    native = (_) => {'colors': {...colorMap, 'accent': 0x7F123456}};
+    final config = await ChannelHost().ready(onConfig: (_) {}, onBack: () {});
+    expect(config.colors.accent, const Color(0xFF123456));
+    expect(config.colors.gold, Color(0xFF000000 | colorMap['gold']!));
+  });
+
+  test('one missing or malformed role falls back to the whole neutral set for the theme', () async {
+    for (final dark in [false, true]) {
+      for (final role in colorMap.keys) {
+        for (final colors in [
+          {...colorMap}..remove(role),
+          {...colorMap, role: '#FF0000'},
+        ]) {
+          native = (_) => {'darkTheme': dark, 'colors': colors};
+          final config = await ChannelHost().ready(onConfig: (_) {}, onBack: () {});
+          expect(config.colors, same(dark ? fallbackDark : fallbackLight), reason: '$role $colors');
+        }
+      }
+    }
+  });
+
+  test('the fallback colours are readable', () {
+    double contrast(Color front, Color back) {
+      final a = front.computeLuminance(), b = back.computeLuminance();
+      return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+    }
+
+    for (final c in [fallbackLight, fallbackDark]) {
+      for (final ground in [c.background, c.surface, c.inset]) {
+        expect(contrast(c.text, ground), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.muted, ground), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.gold, ground), greaterThanOrEqualTo(3));
+      }
+      expect(contrast(c.accent, c.surface), greaterThanOrEqualTo(4.5));
+      expect(contrast(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
+      expect(contrast(c.onContainer, c.container), greaterThanOrEqualTo(4.5));
+      expect(contrast(c.error, c.surface), greaterThanOrEqualTo(4.5));
+    }
   });
 
   test('send passes the request and returns status and body', () async {

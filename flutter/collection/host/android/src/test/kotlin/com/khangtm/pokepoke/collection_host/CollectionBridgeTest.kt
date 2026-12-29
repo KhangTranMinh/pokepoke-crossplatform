@@ -53,10 +53,11 @@ private class Host(var send: suspend () -> CollectionHostResponse = { Collection
 }
 
 class CollectionBridgeTest {
+    private val colors = CollectionColors(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
     private val host = Host()
     private val scope = CoroutineScope(Job() + UnconfinedTestDispatcher())
     private val back = mutableListOf<Boolean>()
-    private val bridge = CollectionBridge(scope, host, { CollectionConfig("vi", true, "fire") }, { host }) { back += it }
+    private val bridge = CollectionBridge(scope, host, { CollectionConfig("vi", true, colors) }, { host }) { back += it }
 
     private fun call(method: String, arguments: Any? = null) =
         FakeResult().also { bridge.onMethodCall(MethodCall(method, arguments), it) }
@@ -66,7 +67,10 @@ class CollectionBridgeTest {
     @Test
     fun `ready answers with the config`() {
         assertEquals(
-            mapOf("language" to "vi", "darkTheme" to true, "themeId" to "fire", "startPath" to "collection", "showBadge" to false),
+            mapOf("language" to "vi", "darkTheme" to true, "colors" to mapOf(
+                "background" to 1, "surface" to 2, "inset" to 3, "text" to 4, "muted" to 5, "outline" to 6,
+                "accent" to 7, "onAccent" to 8, "container" to 9, "onContainer" to 10, "gold" to 11, "error" to 12,
+            ), "startPath" to "collection", "showBadge" to false),
             call("ready").value,
         )
     }

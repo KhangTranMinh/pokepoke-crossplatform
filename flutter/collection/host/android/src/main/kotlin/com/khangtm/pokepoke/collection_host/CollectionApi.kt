@@ -19,8 +19,7 @@ data class CollectionConfig(
     /** "en" | "vi" */
     val language: String,
     val darkTheme: Boolean,
-    /** api.md §20 */
-    val themeId: String?,
+    val colors: CollectionColors,
     val startPath: String = "collection",
     /** Vẽ nhãn công nghệ cho người test; app chính tắt ở prod. */
     val showBadge: Boolean = false,

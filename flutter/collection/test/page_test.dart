@@ -9,6 +9,8 @@ import 'package:pokepoke_collection/src/component/poke_button.dart';
 import 'package:pokepoke_collection/src/component/spinner.dart';
 import 'package:pokepoke_collection/src/component/tile_columns.dart';
 import 'package:pokepoke_collection/src/host.dart';
+import 'package:pokepoke_collection/src/theme/page_colors.dart';
+import 'package:pokepoke_collection/src/theme/page_theme.dart';
 import 'package:pokepoke_collection/src/icon/glyph.dart';
 import 'package:pokepoke_collection/src/page.dart';
 import 'package:pokepoke_collection/src/screen/card_screen.dart';
@@ -247,6 +249,27 @@ void main() {
     expect(badge, findsNothing);
   });
 
+  testWidgets('the page is painted with the colours of the config and follows a new one', (tester) async {
+    PageColors colors(int background, int text) => PageColors.tryParse({
+      for (final role in const [
+        'background', 'surface', 'inset', 'text', 'muted', 'outline',
+        'accent', 'onAccent', 'container', 'onContainer', 'gold', 'error',
+      ])
+        role: 0x808080,
+      'background': background,
+      'text': text,
+    })!;
+    Color ground() => tester.widgetList<ColoredBox>(find.byType(ColoredBox)).first.color;
+
+    host = FakeHost(config: HostConfig(colors: colors(0xF0E0D0, 0x101010)));
+    await open(tester, host);
+    expect(ground(), const Color(0xFFF0E0D0));
+    host.onConfig!(HostConfig(colors: colors(0x102030, 0xEEEEEE)));
+    await settle(tester);
+    expect(ground(), const Color(0xFF102030));
+    expect(PageTheme.of(tester.element(find.text('Charizard'))).text, const Color(0xFFEEEEEE));
+  });
+
   testWidgets('a touch on the badge reaches the card under it', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -441,18 +464,14 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('language and theme follow the host, also while open', (tester) async {
-    host = FakeHost(config: const HostConfig(language: 'vi', darkTheme: true));
+  testWidgets('language follows the host, also while open', (tester) async {
+    host = FakeHost(config: const HostConfig(language: 'vi'));
     await open(tester, host);
     expect(find.text('Bộ sưu tập'), findsOneWidget);
     expect(find.text('20 thg 1, 2027'), findsOneWidget);
-    Color background() =>
-        tester.widgetList<ColoredBox>(find.byType(ColoredBox)).first.color;
-    final dark = background();
     host.onConfig!(const HostConfig(language: 'en'));
     await settle(tester);
     expect(find.text('My collection'), findsOneWidget);
-    expect(background(), isNot(dark));
     expect(host.requests, hasLength(1));
   });
 

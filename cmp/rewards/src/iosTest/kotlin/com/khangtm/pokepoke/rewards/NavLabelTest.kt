@@ -26,7 +26,7 @@ class NavLabelTest {
     }
 
     private fun check(state: RewardsState, spoken: String, absent: String) = runComposeUiTest {
-        setContent { RewardsTheme(false, null) { RewardsContent(state, strings, actions) } }
+        setContent { RewardsTheme(testColors) { RewardsContent(state, strings, actions) } }
         onAllNodesWithContentDescription(spoken).assertCountEquals(1)
         onAllNodesWithContentDescription(absent).assertCountEquals(0)
     }

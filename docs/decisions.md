@@ -68,3 +68,8 @@
 | 2026-12-28 | C12 | Version trên nhãn: CMP sinh hằng số từ version Gradle; Dart dùng hằng số, test so với pubspec.yaml | Không lệch với bản build |
 | 2026-12-28 | C12 | Dải trống là inset dưới ≥ 16 không phải thanh nút. CMP: thanh nút khi Android có `tappableElement` ở đáy. Flutter: Android và `systemGestureInsets.left == 0` là thanh nút | Flutter không có `tappableElement`; chế độ cử chỉ luôn chừa mép bên. Android < 10 coi là thanh nút |
 | 2026-12-28 | C12 | Thanh dưới dán đáy của CMP báo chiều cao qua một `CompositionLocal` cho nhãn né lên; bản mẫu CMP bật nhãn | Đủ đơn giản, màn hình không phải biết |
+| 2026-12-29 | C14 | App chính đưa 12 vai màu vào (`colors`), bỏ `themeId` và mọi bảng màu trong thư viện, không giữ API cũ | User duyệt: theme chỉ có một nơi là app chính, thêm / đổi theme không phải phát hành lại hai trang |
+| 2026-12-29 | C14 | Màu là `Int` / `Int32` `0xRRGGBB`, bỏ byte cao | Swift viết hằng `0xBE1E37` tự nhiên, không lo tràn số như `0xFFxxxxxx` hay đổi kiểu `Int64` |
+| 2026-12-29 | C14 | Kênh Flutter lên `collection/v2`; thiếu / sai dù một vai thì dùng cả bộ xám trung tính theo `darkTheme` | Đúng quy tắc đổi không tương thích; trộn màu nửa vời có thể không đọc được |
+| 2026-12-29 | C14 | Nền tối mặt sau thẻ và vệt sáng thẻ hiếm (Flutter) giữ cố định | Là hình vẽ và hiệu ứng, không phải theme |
+| 2026-12-29 | C14 | Bỏ `darkTheme` khỏi `HostConfig` của CMP; Flutter giữ (thanh trạng thái iOS, bộ dự phòng) | Trang CMP không còn dùng tới; không giữ trường chết |

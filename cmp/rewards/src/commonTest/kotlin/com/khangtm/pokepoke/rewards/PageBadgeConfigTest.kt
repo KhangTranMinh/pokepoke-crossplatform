@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 class PageBadgeConfigTest {
     @Test
     fun `the badge is off unless the host asks for it`() {
-        assertFalse(HostConfig("en", darkTheme = false, themeId = null, startPath = "rewards").showBadge)
+        assertFalse(HostConfig("en", colors = testColors, startPath = "rewards").showBadge)
     }
 
     @Test
