@@ -30,3 +30,7 @@ Sau C01 + T39 (Android) + I25 (iOS): ổn trên cả hai app thì làm tiếp C0
 - [x] **C11: iOS dùng chevron ở mọi màn của cả hai trang.** Bỏ ✕ vì app iOS đẩy trang vào stack điều hướng. Thư viện rewards 0.4.1, collection 0.2.1.
 - [x] **C12: Nhãn công nghệ cho người test.** `showBadge` trong cấu hình của cả hai trang (mặc định tắt, app chính không bật ở prod), [host-api.md](host-api.md), [design.md](design.md). Thư viện rewards 0.5.0, collection 0.3.0.
 - [x] **C14: App chính đưa màu vào.** Bỏ `themeId` và các bảng màu trong hai thư viện (CMP bỏ cả `darkTheme`); `colors` 12 vai trong cấu hình của cả hai trang ([host-api.md](host-api.md), mục "Màu"); kênh Flutter lên `v2`. Thư viện rewards 0.6.0, collection 0.4.0 (không tương thích bản cũ).
+
+## Hợp đồng API
+
+- [ ] **C15: Mẫu JSON lấy từ hợp đồng chung.** *(Kế hoạch 2026-12-31, chờ user nói làm; cần backend B58, B59.)* Đọc `../pokepoke-backend/docs/contract.md`. Test của `cmp/rewards` và `flutter/collection` giải mã mẫu của api.md §18 (kho quà, giỏ, checkout, bộ sưu tập, các lỗi) chép từ backend; script chép và `--check`. Chỉ đổi test nên không phát hành lại thư viện; test lộ chỗ lệch thì sửa và phát hành bản mới bằng task riêng.
