@@ -1,4 +1,4 @@
-# Kotlin, AGP, Coil, coroutines, activity: giữ bằng version của pokepoke-android (docs/design/build.md §1).
+# Kotlin, AGP, Coil, coroutines, activity: giữ bằng version của app Android (xem docs Android).
 [versions]
 agp = "9.5.2"
 kotlin = "2.4.21"

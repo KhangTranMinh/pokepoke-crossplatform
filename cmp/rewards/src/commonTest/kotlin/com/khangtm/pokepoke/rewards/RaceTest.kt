@@ -13,7 +13,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** Backend giả có kho chung cho nhiều user: còn hàng, số dư, đơn theo `checkoutId` (api.md §18). */
+/** Backend giả có kho chung cho nhiều user: còn hàng, số dư, đơn theo `checkoutId` (docs backend). */
 private class Backend(var stock: Int) {
     private val price = 500
     var orders = 0
