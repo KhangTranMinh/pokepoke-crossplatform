@@ -10,7 +10,7 @@ Các trang dùng chung cho app Android và iOS, nhúng vào app native.
 
 ## CMP (`cmp/`)
 
-`rewards` là thư viện (kho quà, giỏ và đổi quà, api.md §18.1–§18.3), `sample` là app Android mẫu chạy với `HostApi` giả: chọn ngôn ngữ, sáng / tối, bộ màu (mặc định / Fire), mức giảm giá, mở thẳng giỏ, và kiểu trả lời của backend (bình thường, trống, mất mạng, lỗi, giỏ đầy, món đã gỡ, đã sở hữu; khi đổi quà: hết hàng, không còn đổi được, đã sở hữu, đổi giá, thiếu credit, mất response).
+`rewards` là thư viện (kho quà, giỏ và đổi quà, docs backend), `sample` là app Android mẫu chạy với `HostApi` giả: chọn ngôn ngữ, sáng / tối, bộ màu (mặc định / Fire), mức giảm giá, mở thẳng giỏ, và kiểu trả lời của backend (bình thường, trống, mất mạng, lỗi, giỏ đầy, món đã gỡ, đã sở hữu; khi đổi quà: hết hàng, không còn đổi được, đã sở hữu, đổi giá, thiếu credit, mất response).
 
 Giao diện theo [docs/design.md](docs/design.md). Trong `rewards/src/commonMain/.../rewards/`: `theme/` (màu, chữ, hình), `icon/`, `component/`, `screen/` (một file một màn), `platform/`.
 
@@ -54,7 +54,7 @@ Mới có slice `arm64` cho simulator, chưa chạy được trên máy thật.
 
 ## Flutter (`flutter/collection/`)
 
-Bộ sưu tập thẻ (api.md §18.4), một Flutter module để nhúng. Hợp đồng và kênh: [host-api.md](docs/host-api.md), mục "Trang Flutter".
+Bộ sưu tập thẻ (docs backend), một Flutter module để nhúng. Hợp đồng và kênh: [host-api.md](docs/host-api.md), mục "Trang Flutter".
 
 | Đường dẫn | Nội dung |
 |---|---|

@@ -14,7 +14,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
-// Model của api.md §18.1–§18.3. Đọc dễ dãi: field lạ bỏ qua, độ hiếm lạ coi là thường,
+// Model của docs backend. Đọc dễ dãi: field lạ bỏ qua, độ hiếm lạ coi là thường,
 // một món hỏng (thiếu id / giá) chỉ bị bỏ, không làm hỏng cả danh sách.
 
 internal enum class Rarity { COMMON, RARE, ULTRA_RARE }
@@ -80,7 +80,7 @@ internal fun parseCart(body: String?): Cart? {
     )
 }
 
-/** Response thành công của checkout (§18.3). */
+/** Response thành công của checkout (docs backend). */
 internal data class Receipt(val items: List<ReceiptLine>, val totalFinalPrice: Int, val creditBalance: Int)
 
 internal data class ReceiptLine(val rewardId: Int, val finalPrice: Int)
@@ -99,7 +99,7 @@ internal fun parseReceipt(body: String?): Receipt? {
     )
 }
 
-/** `error` của api.md §7, kèm field phụ của §18.3. */
+/** `error` của docs backend, kèm field phụ của đổi quà. */
 internal data class ApiError(
     val code: String? = null,
     val rewardIds: List<Int> = emptyList(),

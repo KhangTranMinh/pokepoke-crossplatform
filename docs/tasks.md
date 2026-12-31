@@ -1,6 +1,6 @@
 # Danh sách task
 
-> `Cxx` cho CMP, `Fxx` cho Flutter. Làm tuần tự, mỗi lần một task. Hợp đồng: [host-api.md](host-api.md), backend [api.md](../../pokepoke-backend/docs/api.md) §18.
+> `Cxx` cho CMP, `Fxx` cho Flutter. Làm tuần tự, mỗi lần một task. Hợp đồng: [host-api.md](host-api.md), docs backend.
 >
 > Các task làm liền nhau, không chờ merge: mỗi task một branch `task/Cxx-<slug>` (xếp chồng trên branch task trước nếu nó chưa merge), đúng 1 commit, review trước khi mở PR; user merge theo đúng thứ tự. Xem `CLAUDE.md`. Tag riêng: `cmp-v0.1.0`, `flutter-v0.1.0`.
 
@@ -15,13 +15,13 @@ Sau C01 + T39 (Android) + I25 (iOS): ổn trên cả hai app thì làm tiếp C0
 
 ## Đợt 3: trang đổi quà
 
-- [x] **C02: Danh sách và giỏ.** api.md §18.1, §18.2. Trạng thái tải / trống / lỗi / mất mạng; hết hàng, đã sở hữu; giá gốc và giá đã giảm; giỏ ghi rõ "chưa giữ chỗ"; kéo để làm mới; en / vi; sáng / tối; màu theo `themeId`.
-- [x] **C03: Checkout.** api.md §18.3. `checkoutId` mới cho mỗi lần xác nhận, giữ nguyên khi gửi lại do lỗi mạng; đủ 5 lỗi; giá đổi thì hỏi lại; thành công thì hiện thẻ và gọi `onCreditChanged`.
+- [x] **C02: Danh sách và giỏ.** docs backend. Trạng thái tải / trống / lỗi / mất mạng; hết hàng, đã sở hữu; giá gốc và giá đã giảm; giỏ ghi rõ "chưa giữ chỗ"; kéo để làm mới; en / vi; sáng / tối; màu theo `themeId`.
+- [x] **C03: Checkout.** docs backend. `checkoutId` mới cho mỗi lần xác nhận, giữ nguyên khi gửi lại do lỗi mạng; đủ 5 lỗi; giá đổi thì hỏi lại; thành công thì hiện thẻ và gọi `onCreditChanged`.
   - DoD: kịch bản "hai người tranh món cuối" với `HostApi` giả.
 
 ## Đợt 3b: bộ sưu tập
 
-- [x] **F01: Bộ sưu tập Flutter.** api.md §18.4. `flutter/collection`, cùng hợp đồng `HostApi` qua platform channel. Lưới thẻ, lật thẻ, hiệu ứng. Ghi lại dung lượng tăng thêm và thời gian mở lần đầu để so với CMP.
+- [x] **F01: Bộ sưu tập Flutter.** docs backend. `flutter/collection`, cùng hợp đồng `HostApi` qua platform channel. Lưới thẻ, lật thẻ, hiệu ứng. Ghi lại dung lượng tăng thêm và thời gian mở lần đầu để so với CMP.
 
 ## Sau đợt 3b: làm lại giao diện
 
@@ -33,4 +33,4 @@ Sau C01 + T39 (Android) + I25 (iOS): ổn trên cả hai app thì làm tiếp C0
 
 ## Hợp đồng API
 
-- [ ] **C15: Mẫu JSON lấy từ hợp đồng chung.** *(Kế hoạch 2026-12-31, chờ user nói làm; cần backend B58, B59.)* Đọc `../pokepoke-backend/docs/contract.md`. Test của `cmp/rewards` và `flutter/collection` giải mã mẫu của api.md §18 (kho quà, giỏ, checkout, bộ sưu tập, các lỗi) chép từ backend; script chép và `--check`. Chỉ đổi test nên không phát hành lại thư viện; test lộ chỗ lệch thì sửa và phát hành bản mới bằng task riêng.
+- [ ] **C15: Mẫu JSON lấy từ hợp đồng chung.** *(Kế hoạch 2026-12-31, chờ user nói làm; cần backend làm xong phần hợp đồng chung.)* Đọc docs backend. Test của `cmp/rewards` và `flutter/collection` giải mã mẫu của docs backend (kho quà, giỏ, checkout, bộ sưu tập, các lỗi) chép từ backend; script chép và `--check`. Chỉ đổi test nên không phát hành lại thư viện; test lộ chỗ lệch thì sửa và phát hành bản mới bằng task riêng.

@@ -1,6 +1,6 @@
 # HostApi
 
-> Hợp đồng giữa app chính (Android, iOS) và trang nhúng (CMP, Flutter). Đổi ở đây trước, rồi mới sửa code hai bên. API backend: [api.md](../../pokepoke-backend/docs/api.md) §18; các số § bên dưới là của file đó.
+> Hợp đồng giữa app chính (Android, iOS) và trang nhúng (CMP, Flutter). Đổi ở đây trước, rồi mới sửa code hai bên. API backend: docs backend (tài liệu trong repo `pokepoke-backend`).
 
 ## Hợp đồng `HostApi`
 
@@ -23,7 +23,7 @@ interface HostCallbacks {
 ```
 
 - App chính lo token, refresh, header, `426`, `403 feature_disabled`, mất phiên (đóng trang, mở đăng nhập). Trang không giữ token, không tự gọi API; ảnh thì tự tải theo URL.
-- App chính chỉ cho `send` gọi đúng các đường dẫn §18, `v1/me/credit` và `v1/features`; khác → `send` ném lỗi: Android ném `IllegalArgumentException`; iOS gọi `failure(...)`, phía Kotlin thành `IllegalStateException`. Trang coi mọi lỗi khác `HostNetworkException` là lỗi chung.
+- App chính chỉ cho `send` gọi đúng các đường dẫn kho quà, `v1/me/credit` và `v1/features`; khác → `send` ném lỗi: Android ném `IllegalArgumentException`; iOS gọi `failure(...)`, phía Kotlin thành `IllegalStateException`. Trang coi mọi lỗi khác `HostNetworkException` là lỗi chung.
 - Đóng trang thì hủy request đang chạy.
 
 ## Màu (CMP từ 0.6.0, Flutter từ 0.4.0)
@@ -74,7 +74,7 @@ Kênh Flutter thiếu hoặc sai kiểu dù chỉ một vai là lỗi của app 
 
 ## Đổi quà (từ 0.3.0)
 
-- Giỏ → xác nhận → `send("POST", "v1/me/checkout", body)` (§18.3) → thẻ nhận được. Chỉ gửi món đổi được, kèm giá user đang thấy. App chính phải chuyển nguyên `body` và response (kể cả field phụ trong `error`).
+- Giỏ → xác nhận → `send("POST", "v1/me/checkout", body)` → thẻ nhận được. Chỉ gửi món đổi được, kèm giá user đang thấy. App chính phải chuyển nguyên `body` và response (kể cả field phụ trong `error`).
 - `checkoutId` là UUID mới cho mỗi lần xác nhận. Kết quả chưa rõ (mất mạng, 408, 5xx, body không đọc được, `send` ném lỗi khác) → trang nói rõ và chỉ cho Thử lại với **đúng mã và món cũ**, hoặc đóng trang. App chính được phép tự gửi lại request này (vd. sau khi refresh token) vì cùng mã thì không trừ hai lần.
 - Trong lúc đang gửi: nút đóng / quay lại tắt, back hệ thống bị bỏ qua, không thêm / bỏ món. Kết quả chưa rõ: back và nút đóng gọi `onClose()`.
 - App chính vẫn gỡ trang giữa chừng (mất phiên, vuốt đóng sheet, mở màn khác thay hẳn) thì request bị hủy, server có thể đã nhận đơn hoặc chưa, và trang **không** gọi `onCreditChanged`: app chính nên tự tải lại số dư sau khi đóng trang. Mở lại trang thì giỏ và số dư lấy từ server; thẻ đã đổi không còn trong giỏ và không đổi lại được, nên không trừ hai lần cho một thẻ.
@@ -104,7 +104,7 @@ Android: `@Composable fun RewardsPage(hostApi: HostApi, config: HostConfig, call
 
 ## Trang Flutter: bộ sưu tập (từ 0.1.0)
 
-`flutter/collection`, api.md §18.4. Cùng ý với `HostApi` ở trên: app chính lo token, header, `401`, `426`, `403 feature_disabled`; trang không giữ token, không gọi API, chỉ tải ảnh theo URL. Đường dẫn duy nhất trang gọi: `GET v1/me/rewards`.
+`flutter/collection`, docs backend. Cùng ý với `HostApi` ở trên: app chính lo token, header, `401`, `426`, `403 feature_disabled`; trang không giữ token, không gọi API, chỉ tải ảnh theo URL. Đường dẫn duy nhất trang gọi: `GET v1/me/rewards`.
 
 ### Khác trang CMP
 

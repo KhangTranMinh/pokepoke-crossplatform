@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-// api.md §18.4. Đọc dễ dãi: field lạ bỏ qua, độ hiếm lạ coi là thường, món thiếu id bị bỏ.
+// docs backend. Đọc dễ dãi: field lạ bỏ qua, độ hiếm lạ coi là thường, món thiếu id bị bỏ.
 
 enum Rarity { common, rare, ultraRare }
 
@@ -35,7 +35,7 @@ List<OwnedCard>? parseCollection(String? body) {
   return null;
 }
 
-/// `error.code` của api.md §7.
+/// `error.code` của docs backend.
 String? parseErrorCode(String? body) {
   if (body == null) return null;
   try {

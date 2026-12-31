@@ -23,7 +23,7 @@ private class FakeReward(
     val available: Boolean = true,
 )
 
-/** Giả lập app chính và api.md §18: trả lời sau 1 giây, không gọi API. Giỏ và đơn còn suốt tiến trình. */
+/** Giả lập app chính và docs backend: trả lời sau 1 giây, không gọi API. Giỏ và đơn còn suốt tiến trình. */
 internal object FakeHostApi : HostApi {
     var mode = FakeMode.NORMAL
     var discountPercent = 0
